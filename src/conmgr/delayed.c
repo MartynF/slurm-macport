@@ -38,6 +38,7 @@
 
 #include "src/common/macros.h"
 #include "src/common/read_config.h"
+#include "src/common/signal_timer.h"
 #include "src/common/slurm_time.h"
 #include "src/common/xmalloc.h"
 #include "src/common/xstring.h"
@@ -62,8 +63,11 @@ typedef struct {
 	bool connections_only;
 } foreach_cancel_work_t;
 
-/* timer to trigger SIGALRM */
-static timer_t timer = {0};
+/*
+ * timer to trigger SIGALRM, at absolute CLOCK_REALTIME times, the same clock
+ * as timespec_now() (TIMESPEC_CLOCK_TYPE)
+ */
+static signal_timer_t *timer = NULL;
 /* Mutex to protect timer */
 pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
 
@@ -136,8 +140,7 @@ static void _inspect(void)
 		 __func__, count, total);
 }
 
-static struct itimerspec _calc_timer(work_t *shortest,
-				     const timespec_t time)
+static timespec_t _calc_timer(work_t *shortest, const timespec_t time)
 {
 	const timespec_t begin = shortest->control.time_begin;
 
@@ -150,31 +153,29 @@ static struct itimerspec _calc_timer(work_t *shortest,
 			 __func__, str, shortest->callback.func_name);
 	}
 
-	return (struct itimerspec) {
-		.it_value = begin,
-	};
+	return begin;
 }
 
 static void _update_timer(work_t *shortest, const timespec_t time)
 {
 	int rc;
-	struct itimerspec spec = {{0}};
+	timespec_t when = {0};
 
 	if (shortest) {
-		spec = _calc_timer(shortest, time);
+		when = _calc_timer(shortest, time);
 	} else {
 		log_flag(CONMGR, "%s: disabling conmgr timer", __func__);
 	}
 
 	slurm_mutex_lock(&mutex);
-	rc = timer_settime(timer, TIMER_ABSTIME, &spec, NULL);
+	rc = signal_timer_set(timer, when);
 	slurm_mutex_unlock(&mutex);
 
 	if (rc) {
 		if ((rc == -1) && errno)
 			rc = errno;
 
-		error("%s: timer_set_time() failed: %s",
+		error("%s: signal_timer_set() failed: %s",
 		      __func__, slurm_strerror(rc));
 	}
 }
@@ -235,15 +236,7 @@ extern void init_delayed_work(void)
 
 again:
 	slurm_mutex_lock(&mutex);
-	{
-		struct sigevent sevp = {
-			.sigev_notify = SIGEV_SIGNAL,
-			.sigev_signo = SIGALRM,
-			.sigev_value.sival_ptr = &timer,
-		};
-
-		rc = timer_create(TIMESPEC_CLOCK_TYPE, &sevp, &timer);
-	}
+	rc = signal_timer_create(SIGALRM, &timer);
 	slurm_mutex_unlock(&mutex);
 
 	if (!rc)
@@ -255,7 +248,7 @@ again:
 	if (rc == EAGAIN)
 		goto again;
 	else if (rc)
-		fatal("%s: timer_create() failed: %s",
+		fatal("%s: signal_timer_create() failed: %s",
 		      __func__, slurm_strerror(rc));
 }
 
@@ -269,11 +262,12 @@ extern void free_delayed_work(void)
 	FREE_NULL_LIST(mgr.delayed_work);
 
 	slurm_mutex_lock(&mutex);
-	rc = timer_delete(timer);
+	rc = signal_timer_delete(timer);
+	timer = NULL;
 	slurm_mutex_unlock(&mutex);
 
 	if (rc)
-		fatal("%s: timer_delete() failed: %m", __func__);
+		fatal("%s: signal_timer_delete() failed: %m", __func__);
 }
 
 static void _update_delayed_work(bool locked)

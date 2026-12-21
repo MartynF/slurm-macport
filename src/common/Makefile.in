@@ -179,8 +179,8 @@ am_libcommon_la_OBJECTS = assoc_mgr.lo atomic.lo bitstring.lo \
 	print_fields.lo probes.lo proc_args.lo read_config.lo \
 	resctrl_conf.lo reverse_tree.lo run_command.lo \
 	run_in_daemon.lo sack_api.lo sercli.lo serdes.lo \
-	setproctitle.lo sluid.lo slurm_errno.lo slurm_opt.lo \
-	slurm_protocol_api.lo slurm_protocol_defs.lo \
+	setproctitle.lo signal_timer.lo sluid.lo slurm_errno.lo \
+	slurm_opt.lo slurm_protocol_api.lo slurm_protocol_defs.lo \
 	slurm_protocol_pack.lo slurm_protocol_socket.lo \
 	slurm_protocol_util.lo slurm_resolv.lo slurm_resource_info.lo \
 	slurm_rlimits_info.lo slurm_step_layout.lo slurm_time.lo \
@@ -255,9 +255,9 @@ am__depfiles_remade = ./$(DEPDIR)/assoc_mgr.Plo ./$(DEPDIR)/atomic.Plo \
 	./$(DEPDIR)/reverse_tree.Plo ./$(DEPDIR)/run_command.Plo \
 	./$(DEPDIR)/run_in_daemon.Plo ./$(DEPDIR)/sack_api.Plo \
 	./$(DEPDIR)/sercli.Plo ./$(DEPDIR)/serdes.Plo \
-	./$(DEPDIR)/setproctitle.Plo ./$(DEPDIR)/sluid.Plo \
-	./$(DEPDIR)/slurm_errno.Plo ./$(DEPDIR)/slurm_opt.Plo \
-	./$(DEPDIR)/slurm_protocol_api.Plo \
+	./$(DEPDIR)/setproctitle.Plo ./$(DEPDIR)/signal_timer.Plo \
+	./$(DEPDIR)/sluid.Plo ./$(DEPDIR)/slurm_errno.Plo \
+	./$(DEPDIR)/slurm_opt.Plo ./$(DEPDIR)/slurm_protocol_api.Plo \
 	./$(DEPDIR)/slurm_protocol_defs.Plo \
 	./$(DEPDIR)/slurm_protocol_pack.Plo \
 	./$(DEPDIR)/slurm_protocol_socket.Plo \
@@ -743,6 +743,8 @@ libcommon_la_SOURCES = \
 	serdes.h				\
 	setproctitle.c				\
 	setproctitle.h				\
+	signal_timer.c				\
+	signal_timer.h				\
 	sluid.c					\
 	sluid.h					\
 	slurm_errno.c				\
@@ -979,6 +981,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/sercli.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/serdes.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/setproctitle.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/signal_timer.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/sluid.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/slurm_errno.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/slurm_opt.Plo@am__quote@ # am--include-marker
@@ -1226,6 +1229,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/sercli.Plo
 	-rm -f ./$(DEPDIR)/serdes.Plo
 	-rm -f ./$(DEPDIR)/setproctitle.Plo
+	-rm -f ./$(DEPDIR)/signal_timer.Plo
 	-rm -f ./$(DEPDIR)/sluid.Plo
 	-rm -f ./$(DEPDIR)/slurm_errno.Plo
 	-rm -f ./$(DEPDIR)/slurm_opt.Plo
@@ -1393,6 +1397,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/sercli.Plo
 	-rm -f ./$(DEPDIR)/serdes.Plo
 	-rm -f ./$(DEPDIR)/setproctitle.Plo
+	-rm -f ./$(DEPDIR)/signal_timer.Plo
 	-rm -f ./$(DEPDIR)/sluid.Plo
 	-rm -f ./$(DEPDIR)/slurm_errno.Plo
 	-rm -f ./$(DEPDIR)/slurm_opt.Plo

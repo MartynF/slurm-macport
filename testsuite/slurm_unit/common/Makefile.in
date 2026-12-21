@@ -105,6 +105,7 @@ TESTS = log-test$(EXEEXT) dependency-test$(EXEEXT) $(am__EXEEXT_1) \
 @HAVE_CHECK_TRUE@	 parse_time-test \
 @HAVE_CHECK_TRUE@	 pack-test \
 @HAVE_CHECK_TRUE@	 reverse_tree-test \
+@HAVE_CHECK_TRUE@	 signal_timer-test \
 @HAVE_CHECK_TRUE@	 tpu-layout-test \
 @HAVE_CHECK_TRUE@	 xahash-test
 
@@ -180,6 +181,7 @@ CONFIG_CLEAN_VPATH_FILES =
 @HAVE_CHECK_TRUE@	xstring-test$(EXEEXT) \
 @HAVE_CHECK_TRUE@	parse_time-test$(EXEEXT) pack-test$(EXEEXT) \
 @HAVE_CHECK_TRUE@	reverse_tree-test$(EXEEXT) \
+@HAVE_CHECK_TRUE@	signal_timer-test$(EXEEXT) \
 @HAVE_CHECK_TRUE@	tpu-layout-test$(EXEEXT) xahash-test$(EXEEXT)
 @HAVE_CHECK_TRUE@@HAVE_LUA_TRUE@am__EXEEXT_2 = lua-test$(EXEEXT)
 am__EXEEXT_3 = log-test$(EXEEXT) dependency-test$(EXEEXT) \
@@ -262,6 +264,15 @@ reverse_tree_test_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC \
 	$(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=link $(CCLD) \
 	$(reverse_tree_test_CFLAGS) $(CFLAGS) $(AM_LDFLAGS) $(LDFLAGS) \
 	-o $@
+signal_timer_test_SOURCES = signal_timer-test.c
+signal_timer_test_OBJECTS =  \
+	signal_timer_test-signal_timer-test.$(OBJEXT)
+@HAVE_CHECK_TRUE@signal_timer_test_DEPENDENCIES =  \
+@HAVE_CHECK_TRUE@	$(am__DEPENDENCIES_2)
+signal_timer_test_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC \
+	$(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=link $(CCLD) \
+	$(signal_timer_test_CFLAGS) $(CFLAGS) $(AM_LDFLAGS) $(LDFLAGS) \
+	-o $@
 sluid_test_SOURCES = sluid-test.c
 sluid_test_OBJECTS = sluid_test-sluid-test.$(OBJEXT)
 @HAVE_CHECK_TRUE@sluid_test_DEPENDENCIES = $(am__DEPENDENCIES_2)
@@ -324,6 +335,7 @@ am__depfiles_remade = ./$(DEPDIR)/buf_test-buf-test.Po \
 	./$(DEPDIR)/parse_time_test-parse_time-test.Po \
 	./$(DEPDIR)/persist_conn_test-persist_conn-test.Po \
 	./$(DEPDIR)/reverse_tree_test-reverse_tree-test.Po \
+	./$(DEPDIR)/signal_timer_test-signal_timer-test.Po \
 	./$(DEPDIR)/sluid_test-sluid-test.Po \
 	./$(DEPDIR)/tpu_layout_test-tpu-layout-test.Po \
 	./$(DEPDIR)/xahash_test-xahash-test.Po \
@@ -352,8 +364,8 @@ am__v_CCLD_1 =
 SOURCES = buf-test.c data-test.c dependency-test.c dns-test.c \
 	http-test.c log-test.c lua-test.c pack-test.c \
 	parse_time-test.c persist_conn-test.c reverse_tree-test.c \
-	sluid-test.c tpu-layout-test.c xahash-test.c xbase64-test.c \
-	xhash-test.c xstring-test.c
+	signal_timer-test.c sluid-test.c tpu-layout-test.c \
+	xahash-test.c xbase64-test.c xhash-test.c xstring-test.c
 RECURSIVE_TARGETS = all-recursive check-recursive cscopelist-recursive \
 	ctags-recursive dvi-recursive html-recursive info-recursive \
 	install-data-recursive install-dvi-recursive \
@@ -906,6 +918,8 @@ LDADD = -ldl -lpthread $(LIB_SLURM)
 @HAVE_CHECK_TRUE@pack_test_LDADD = $(LDADD) @CHECK_LIBS@
 @HAVE_CHECK_TRUE@reverse_tree_test_CFLAGS = $(MYCFLAGS)
 @HAVE_CHECK_TRUE@reverse_tree_test_LDADD = $(LDADD) @CHECK_LIBS@
+@HAVE_CHECK_TRUE@signal_timer_test_CFLAGS = $(MYCFLAGS)
+@HAVE_CHECK_TRUE@signal_timer_test_LDADD = $(LDADD) @CHECK_LIBS@
 @HAVE_CHECK_TRUE@tpu_layout_test_CFLAGS = $(MYCFLAGS)
 @HAVE_CHECK_TRUE@tpu_layout_test_LDADD = $(LDADD) @CHECK_LIBS@
 @HAVE_CHECK_TRUE@@HAVE_LUA_TRUE@lua_test_CFLAGS = $(MYCFLAGS) \
@@ -998,6 +1012,10 @@ reverse_tree-test$(EXEEXT): $(reverse_tree_test_OBJECTS) $(reverse_tree_test_DEP
 	@rm -f reverse_tree-test$(EXEEXT)
 	$(AM_V_CCLD)$(reverse_tree_test_LINK) $(reverse_tree_test_OBJECTS) $(reverse_tree_test_LDADD) $(LIBS)
 
+signal_timer-test$(EXEEXT): $(signal_timer_test_OBJECTS) $(signal_timer_test_DEPENDENCIES) $(EXTRA_signal_timer_test_DEPENDENCIES) 
+	@rm -f signal_timer-test$(EXEEXT)
+	$(AM_V_CCLD)$(signal_timer_test_LINK) $(signal_timer_test_OBJECTS) $(signal_timer_test_LDADD) $(LIBS)
+
 sluid-test$(EXEEXT): $(sluid_test_OBJECTS) $(sluid_test_DEPENDENCIES) $(EXTRA_sluid_test_DEPENDENCIES) 
 	@rm -f sluid-test$(EXEEXT)
 	$(AM_V_CCLD)$(sluid_test_LINK) $(sluid_test_OBJECTS) $(sluid_test_LDADD) $(LIBS)
@@ -1039,6 +1057,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/parse_time_test-parse_time-test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/persist_conn_test-persist_conn-test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/reverse_tree_test-reverse_tree-test.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/signal_timer_test-signal_timer-test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/sluid_test-sluid-test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/tpu_layout_test-tpu-layout-test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/xahash_test-xahash-test.Po@am__quote@ # am--include-marker
@@ -1198,6 +1217,20 @@ reverse_tree_test-reverse_tree-test.obj: reverse_tree-test.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='reverse_tree-test.c' object='reverse_tree_test-reverse_tree-test.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(reverse_tree_test_CFLAGS) $(CFLAGS) -c -o reverse_tree_test-reverse_tree-test.obj `if test -f 'reverse_tree-test.c'; then $(CYGPATH_W) 'reverse_tree-test.c'; else $(CYGPATH_W) '$(srcdir)/reverse_tree-test.c'; fi`
+
+signal_timer_test-signal_timer-test.o: signal_timer-test.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(signal_timer_test_CFLAGS) $(CFLAGS) -MT signal_timer_test-signal_timer-test.o -MD -MP -MF $(DEPDIR)/signal_timer_test-signal_timer-test.Tpo -c -o signal_timer_test-signal_timer-test.o `test -f 'signal_timer-test.c' || echo '$(srcdir)/'`signal_timer-test.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/signal_timer_test-signal_timer-test.Tpo $(DEPDIR)/signal_timer_test-signal_timer-test.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='signal_timer-test.c' object='signal_timer_test-signal_timer-test.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(signal_timer_test_CFLAGS) $(CFLAGS) -c -o signal_timer_test-signal_timer-test.o `test -f 'signal_timer-test.c' || echo '$(srcdir)/'`signal_timer-test.c
+
+signal_timer_test-signal_timer-test.obj: signal_timer-test.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(signal_timer_test_CFLAGS) $(CFLAGS) -MT signal_timer_test-signal_timer-test.obj -MD -MP -MF $(DEPDIR)/signal_timer_test-signal_timer-test.Tpo -c -o signal_timer_test-signal_timer-test.obj `if test -f 'signal_timer-test.c'; then $(CYGPATH_W) 'signal_timer-test.c'; else $(CYGPATH_W) '$(srcdir)/signal_timer-test.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/signal_timer_test-signal_timer-test.Tpo $(DEPDIR)/signal_timer_test-signal_timer-test.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='signal_timer-test.c' object='signal_timer_test-signal_timer-test.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(signal_timer_test_CFLAGS) $(CFLAGS) -c -o signal_timer_test-signal_timer-test.obj `if test -f 'signal_timer-test.c'; then $(CYGPATH_W) 'signal_timer-test.c'; else $(CYGPATH_W) '$(srcdir)/signal_timer-test.c'; fi`
 
 sluid_test-sluid-test.o: sluid-test.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(sluid_test_CFLAGS) $(CFLAGS) -MT sluid_test-sluid-test.o -MD -MP -MF $(DEPDIR)/sluid_test-sluid-test.Tpo -c -o sluid_test-sluid-test.o `test -f 'sluid-test.c' || echo '$(srcdir)/'`sluid-test.c
@@ -1652,6 +1685,13 @@ reverse_tree-test.log: reverse_tree-test$(EXEEXT)
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
 	"$$tst" $(AM_TESTS_FD_REDIRECT)
+signal_timer-test.log: signal_timer-test$(EXEEXT)
+	@p='signal_timer-test$(EXEEXT)'; \
+	b='signal_timer-test'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
 tpu-layout-test.log: tpu-layout-test$(EXEEXT)
 	@p='tpu-layout-test$(EXEEXT)'; \
 	b='tpu-layout-test'; \
@@ -1744,6 +1784,7 @@ distclean: distclean-recursive
 	-rm -f ./$(DEPDIR)/parse_time_test-parse_time-test.Po
 	-rm -f ./$(DEPDIR)/persist_conn_test-persist_conn-test.Po
 	-rm -f ./$(DEPDIR)/reverse_tree_test-reverse_tree-test.Po
+	-rm -f ./$(DEPDIR)/signal_timer_test-signal_timer-test.Po
 	-rm -f ./$(DEPDIR)/sluid_test-sluid-test.Po
 	-rm -f ./$(DEPDIR)/tpu_layout_test-tpu-layout-test.Po
 	-rm -f ./$(DEPDIR)/xahash_test-xahash-test.Po
@@ -1806,6 +1847,7 @@ maintainer-clean: maintainer-clean-recursive
 	-rm -f ./$(DEPDIR)/parse_time_test-parse_time-test.Po
 	-rm -f ./$(DEPDIR)/persist_conn_test-persist_conn-test.Po
 	-rm -f ./$(DEPDIR)/reverse_tree_test-reverse_tree-test.Po
+	-rm -f ./$(DEPDIR)/signal_timer_test-signal_timer-test.Po
 	-rm -f ./$(DEPDIR)/sluid_test-sluid-test.Po
 	-rm -f ./$(DEPDIR)/tpu_layout_test-tpu-layout-test.Po
 	-rm -f ./$(DEPDIR)/xahash_test-xahash-test.Po

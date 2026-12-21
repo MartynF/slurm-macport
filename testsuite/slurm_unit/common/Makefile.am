@@ -32,6 +32,7 @@ TESTS += xhash-test \
 	 parse_time-test \
 	 pack-test \
 	 reverse_tree-test \
+	 signal_timer-test \
 	 tpu-layout-test \
 	 xahash-test
 
@@ -62,6 +63,8 @@ pack_test_CFLAGS = $(MYCFLAGS)
 pack_test_LDADD = $(LDADD) @CHECK_LIBS@
 reverse_tree_test_CFLAGS = $(MYCFLAGS)
 reverse_tree_test_LDADD = $(LDADD) @CHECK_LIBS@
+signal_timer_test_CFLAGS = $(MYCFLAGS)
+signal_timer_test_LDADD = $(LDADD) @CHECK_LIBS@
 tpu_layout_test_CFLAGS = $(MYCFLAGS)
 tpu_layout_test_LDADD = $(LDADD) @CHECK_LIBS@
 

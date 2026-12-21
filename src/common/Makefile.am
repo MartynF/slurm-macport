@@ -155,6 +155,8 @@ libcommon_la_SOURCES =				\
 	serdes.h				\
 	setproctitle.c				\
 	setproctitle.h				\
+	signal_timer.c				\
+	signal_timer.h				\
 	sluid.c					\
 	sluid.h					\
 	slurm_errno.c				\
