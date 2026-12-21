@@ -37,30 +37,25 @@
 #define _COMMON_REF_H_
 
 /*
- * Static data embedded with objcopy always has 3 symbols defined
- * (start, end, size).
+ * Static data embedded by make_ref.include, which turns each file listed in
+ * a Makefile.am's REF into a C array and its size.
  *
- * See also the "-I binary" discussion in objcopy(1).
+ * name is the file name with every character other than a letter, digit or
+ * '_' changed to '_', so usage.txt is declared as decl_static_data(usage_txt).
  *
  * Warning: Do *NOT* use the symbol names directly.
- * Warning: _size is an absolute symbol -- its address is the size,
- *          not its contents. Use static_ref_size() instead.
- *
- * objcopy replaces any non-alphanumeric character (such as '.') with '_'.
  */
 #define decl_static_data(name) \
-	extern const void *_binary_##name##_start __attribute__((aligned(1))); \
-	extern const void *_binary_##name##_end __attribute__((aligned(1))); \
-	extern const void *_binary_##name##_size;
+	extern const unsigned char slurm_ref_##name[]; \
+	extern const size_t slurm_ref_##name##_size;
 
 /*
  * Macros to retrieve the values of static data blob
  * Warning: blob may not be NULL terminated!
  */
-#define static_ref_start(name) ((const char *) &_binary_##name##_start)
-#define static_ref_end(name) ((const char *) &_binary_##name##_end)
-#define static_ref_size(name) \
-	((const size_t) (static_ref_end(name) - static_ref_start(name)))
+#define static_ref_start(name) ((const char *) slurm_ref_##name)
+#define static_ref_size(name) ((const size_t) slurm_ref_##name##_size)
+#define static_ref_end(name) (static_ref_start(name) + static_ref_size(name))
 
 /* Copy and convert static data to a string that needs to be xfreed() */
 #define static_ref_to_cstring(src, name)                             \

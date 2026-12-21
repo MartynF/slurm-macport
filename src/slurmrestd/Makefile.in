@@ -177,9 +177,11 @@ CONFIG_CLEAN_VPATH_FILES =
 am__installdirs = "$(DESTDIR)$(sbindir)"
 PROGRAMS = $(sbin_PROGRAMS)
 LTLIBRARIES = $(noinst_LTLIBRARIES)
-@WITH_SLURMRESTD_TRUE@lib_ref_la_DEPENDENCIES = lib_ref.lo
+lib_ref_la_LIBADD =
 am_lib_ref_la_OBJECTS =
-lib_ref_la_OBJECTS = $(am_lib_ref_la_OBJECTS)
+@WITH_SLURMRESTD_TRUE@nodist_lib_ref_la_OBJECTS = lib_ref.lo
+lib_ref_la_OBJECTS = $(am_lib_ref_la_OBJECTS) \
+	$(nodist_lib_ref_la_OBJECTS)
 AM_V_lt = $(am__v_lt_@AM_V@)
 am__v_lt_ = $(am__v_lt_@AM_DEFAULT_V@)
 am__v_lt_0 = --silent
@@ -208,9 +210,9 @@ am__v_at_1 =
 DEFAULT_INCLUDES = -I.@am__isrc@ -I$(top_builddir) -I$(top_builddir)/slurm
 depcomp = $(SHELL) $(top_srcdir)/auxdir/depcomp
 am__maybe_remake_depfiles = depfiles
-am__depfiles_remade = ./$(DEPDIR)/http.Po ./$(DEPDIR)/openapi.Po \
-	./$(DEPDIR)/operations.Po ./$(DEPDIR)/rest_auth.Po \
-	./$(DEPDIR)/slurmrestd.Po
+am__depfiles_remade = ./$(DEPDIR)/http.Po ./$(DEPDIR)/lib_ref.Plo \
+	./$(DEPDIR)/openapi.Po ./$(DEPDIR)/operations.Po \
+	./$(DEPDIR)/rest_auth.Po ./$(DEPDIR)/slurmrestd.Po
 am__mv = mv -f
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
@@ -230,7 +232,8 @@ AM_V_CCLD = $(am__v_CCLD_@AM_V@)
 am__v_CCLD_ = $(am__v_CCLD_@AM_DEFAULT_V@)
 am__v_CCLD_0 = @echo "  CCLD    " $@;
 am__v_CCLD_1 = 
-SOURCES = $(lib_ref_la_SOURCES) $(slurmrestd_SOURCES)
+SOURCES = $(lib_ref_la_SOURCES) $(nodist_lib_ref_la_SOURCES) \
+	$(slurmrestd_SOURCES)
 RECURSIVE_TARGETS = all-recursive check-recursive cscopelist-recursive \
 	ctags-recursive dvi-recursive html-recursive info-recursive \
 	install-data-recursive install-dvi-recursive \
@@ -379,9 +382,6 @@ NM = @NM@
 NMEDIT = @NMEDIT@
 NUMA_LIBS = @NUMA_LIBS@
 NVML_CPPFLAGS = @NVML_CPPFLAGS@
-OBJCOPY = @OBJCOPY@
-OBJCOPY_BINARCH = @OBJCOPY_BINARCH@
-OBJCOPY_TARGET = @OBJCOPY_TARGET@
 OBJDUMP = @OBJDUMP@
 OBJEXT = @OBJEXT@
 OFED_CPPFLAGS = @OFED_CPPFLAGS@
@@ -423,7 +423,6 @@ RDKAFKA_CPPFLAGS = @RDKAFKA_CPPFLAGS@
 RDKAFKA_LDFLAGS = @RDKAFKA_LDFLAGS@
 RDKAFKA_LIBS = @RDKAFKA_LIBS@
 READLINE_LIBS = @READLINE_LIBS@
-REF_OBJDUMP = @REF_OBJDUMP@
 RELEASE = @RELEASE@
 RSMI_CPPFLAGS = @RSMI_CPPFLAGS@
 S2N_CPPFLAGS = @S2N_CPPFLAGS@
@@ -549,13 +548,13 @@ SRCS = \
 @WITH_SLURMRESTD_TRUE@slurmrestd_LDFLAGS = $(CMD_LDFLAGS)
 @WITH_SLURMRESTD_TRUE@slurmrestd_LDADD = $(LIB_SLURM) $(LIB_REF)
 @WITH_SLURMRESTD_TRUE@REF = usage.txt
-@WITH_SLURMRESTD_TRUE@CLEANFILES = *.bino
-@WITH_SLURMRESTD_TRUE@BIN_REF = $(REF:.txt=.bino)
+@WITH_SLURMRESTD_TRUE@CLEANFILES = lib_ref.c
 @WITH_SLURMRESTD_TRUE@LIB_REF = lib_ref.la
 
-# a blank lib_ref_la_SOURCES is needed for 'make cscope' to work correctly.
+# lib_ref.c depends on the files in REF, so it is generated rather than
+# distributed.
 @WITH_SLURMRESTD_TRUE@lib_ref_la_SOURCES = 
-@WITH_SLURMRESTD_TRUE@lib_ref_la_LIBADD = lib_ref.lo
+@WITH_SLURMRESTD_TRUE@nodist_lib_ref_la_SOURCES = lib_ref.c
 @WITH_SLURMRESTD_TRUE@noinst_LTLIBRARIES = $(LIB_REF)
 @WITH_SLURMRESTD_TRUE@EXTRA_slurmrestd_DEPENDENCIES = $(LIB_REF)
 all: all-recursive
@@ -660,6 +659,7 @@ distclean-compile:
 	-rm -f *.tab.c
 
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/http.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/lib_ref.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/openapi.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/operations.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/rest_auth.Po@am__quote@ # am--include-marker
@@ -842,6 +842,7 @@ clean-am: clean-generic clean-libtool clean-noinstLTLIBRARIES \
 
 distclean: distclean-recursive
 	-rm -f ./$(DEPDIR)/http.Po
+	-rm -f ./$(DEPDIR)/lib_ref.Plo
 	-rm -f ./$(DEPDIR)/openapi.Po
 	-rm -f ./$(DEPDIR)/operations.Po
 	-rm -f ./$(DEPDIR)/rest_auth.Po
@@ -892,6 +893,7 @@ installcheck-am:
 
 maintainer-clean: maintainer-clean-recursive
 	-rm -f ./$(DEPDIR)/http.Po
+	-rm -f ./$(DEPDIR)/lib_ref.Plo
 	-rm -f ./$(DEPDIR)/openapi.Po
 	-rm -f ./$(DEPDIR)/operations.Po
 	-rm -f ./$(DEPDIR)/rest_auth.Po
@@ -938,34 +940,32 @@ uninstall-am: uninstall-sbinPROGRAMS
 # them as up to date.
 @WITH_SLURMRESTD_TRUE@.DELETE_ON_ERROR:
 
-# Embed a .txt blob as a linkable object via objcopy (rather than
-# ld --format=binary, which lld and mold do not support).
-# -I binary    treat input as a raw byte stream
-# -O TARGET    BFD output format, detected at configure time (OBJCOPY_TARGET)
-# -B ARCH      set e_machine for objcopy < 2.34; omitted on newer toolchains
-#              (OBJCOPY_BINARCH, also detected at configure time)
+# Embed each .txt blob as a C array, compiled like any other source.
+# od(1) and sed(1) are POSIX, so this needs no objcopy, linker or object
+# format specific support and works the same on ELF, Mach-O and others.
 #
-# The second objcopy call moves the blob from .data to read-only .rodata
-# and injects an empty .note.GNU-stack so the linker does not mark the
-# stack executable.
-@WITH_SLURMRESTD_TRUE@%.bino: %.txt
-@WITH_SLURMRESTD_TRUE@	$(AM_V_GEN)curr_dir=$(shell pwd) && cd $(abs_srcdir) && @OBJCOPY@ -I binary -O @OBJCOPY_TARGET@ @OBJCOPY_BINARCH@ "$(notdir $<)" "$(abs_builddir)/$*.bino" && cd $$curr_dir
-@WITH_SLURMRESTD_TRUE@	$(AM_V_at)@OBJCOPY@ --rename-section .data=.rodata,alloc,load,readonly,data,contents --add-section .note.GNU-stack=/dev/null "$*.bino"
-
-@WITH_SLURMRESTD_TRUE@lib_ref.lo: $(BIN_REF)
-@WITH_SLURMRESTD_TRUE@	$(AM_V_at)echo "# $@ - a libtool object file" >"$@"
-@WITH_SLURMRESTD_TRUE@	$(AM_V_at)echo "# Generated by libtool" >>"$@"
-@WITH_SLURMRESTD_TRUE@	$(AM_V_at)echo "# (Not really... but we need libtool to believe it was.)" >>"$@"
-@WITH_SLURMRESTD_TRUE@	$(AM_V_at)echo "#" >>"$@"
-@WITH_SLURMRESTD_TRUE@	$(AM_V_at)echo "# Please DO NOT delete this file!" >>"$@"
-@WITH_SLURMRESTD_TRUE@	$(AM_V_at)echo "# It is necessary for linking the library." >>"$@"
-@WITH_SLURMRESTD_TRUE@	$(AM_V_at)echo >>"$@"
-@WITH_SLURMRESTD_TRUE@	$(AM_V_at)echo "# Name of the PIC object." >>"$@"
-@WITH_SLURMRESTD_TRUE@	$(AM_V_at)echo "pic_object='$(BIN_REF)'" >>"$@"
-@WITH_SLURMRESTD_TRUE@	$(AM_V_at)echo >>"$@"
-@WITH_SLURMRESTD_TRUE@	$(AM_V_at)echo "# Name of the non-PIC object" >>"$@"
-@WITH_SLURMRESTD_TRUE@	$(AM_V_at)echo "non_pic_object=''" >>"$@"
-@WITH_SLURMRESTD_TRUE@	$(AM_V_at)echo >>"$@"
+# For each file the generated lib_ref.c defines:
+#   slurm_ref_<name>[]     the bytes, followed by a NUL that is not counted
+#   slurm_ref_<name>_size  the size of the file in bytes
+# where <name> is the file name with every character other than a letter,
+# digit or '_' changed to '_' (usage.txt -> usage_txt). See
+# src/common/ref.h for how to access them.
+@WITH_SLURMRESTD_TRUE@lib_ref.c: $(REF)
+@WITH_SLURMRESTD_TRUE@	$(AM_V_GEN)rm -f $@ $@.tmp && { \
+@WITH_SLURMRESTD_TRUE@	  echo '/* Generated from $(REF) by make_ref.include. Do not edit. */'; \
+@WITH_SLURMRESTD_TRUE@	  echo '#include <stddef.h>'; \
+@WITH_SLURMRESTD_TRUE@	  for f in $(REF); do \
+@WITH_SLURMRESTD_TRUE@	    test -r "$(srcdir)/$$f" || { echo "$(srcdir)/$$f: cannot read" >&2; exit 1; }; \
+@WITH_SLURMRESTD_TRUE@	    n=`echo "$$f" | LC_ALL=C sed 's/[^A-Za-z0-9_]/_/g'`; \
+@WITH_SLURMRESTD_TRUE@	    echo ''; \
+@WITH_SLURMRESTD_TRUE@	    echo "extern const unsigned char slurm_ref_$${n}[];"; \
+@WITH_SLURMRESTD_TRUE@	    echo "extern const size_t slurm_ref_$${n}_size;"; \
+@WITH_SLURMRESTD_TRUE@	    echo "const unsigned char slurm_ref_$${n}[] = {"; \
+@WITH_SLURMRESTD_TRUE@	    LC_ALL=C od -A n -v -t x1 "$(srcdir)/$$f" | \
+@WITH_SLURMRESTD_TRUE@	      LC_ALL=C sed 's/[0-9a-fA-F][0-9a-fA-F]/0x&,/g'; \
+@WITH_SLURMRESTD_TRUE@	    echo '0x00 };'; \
+@WITH_SLURMRESTD_TRUE@	    echo "const size_t slurm_ref_$${n}_size = sizeof(slurm_ref_$${n}) - 1;"; \
+@WITH_SLURMRESTD_TRUE@	  done; } >$@.tmp && mv -f $@.tmp $@
 
 force:
 $(slurmrestd_DEPENDENCIES) : force

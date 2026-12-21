@@ -1,7 +1,6 @@
 # Makefile for openapi/slurmctld plugin
 
 AUTOMAKE_OPTIONS = foreign
-CLEANFILES = *.bino
 
 PLUGIN_FLAGS = -module -avoid-version --export-dynamic
 
