@@ -39,6 +39,15 @@
 
 #include "src/common/xstring.h"
 
+/*
+ * slurmd loads the topology plugins too, where slurmctld's globals are
+ * missing. macOS binds data symbols when the plugin loads, so make the
+ * reference weak there, as common_topo.c does.
+ */
+#if defined (__APPLE__)
+extern bitstr_t *idle_node_bitmap __attribute__((weak_import));
+#endif
+
 typedef struct node_weight_struct {
 	bitstr_t *node_bitmap;	/* bitmap of nodes with this weight */
 	uint64_t weight;	/* priority of node for scheduling work on */
