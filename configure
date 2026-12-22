@@ -22752,13 +22752,17 @@ printf "%s\n" "static" >&6; };
   else
     # The *_BUILD variables are here to make sure these are made before
     # compiling the bin
-    LIB_SLURM_BUILD='$(top_builddir)/src/api/full_version.map $(top_builddir)/src/api/libslurmfull.la'
+    # full_version.map is only built for GNU ld (see src/api/Makefile.am).
+    LIB_SLURM_BUILD='$(top_builddir)/src/api/libslurmfull.la'
+    if test "$with_gnu_ld" = yes; then
+      LIB_SLURM_BUILD='$(top_builddir)/src/api/full_version.map '$LIB_SLURM_BUILD
+    fi
     SLURMCTLD_INTERFACES='$(top_builddir)/src/interfaces/libslurmctld_interfaces.la'
     SLURMD_INTERFACES='$(top_builddir)/src/interfaces/libslurmd_interfaces.la'
     # You will notice " or ' each does something different when resolving
     # variables.  Some need to be resolved now ($libdir) and others
     # ($(top_builddir)) need to be resolved when dealing with the Makefile.am's
-    LIB_SLURM="-Wl,-rpath=$libdir/slurm"
+    LIB_SLURM="-Wl,-rpath,$libdir/slurm"
     LIB_SLURM=$LIB_SLURM' -L$(top_builddir)/src/api/.libs -lslurmfull'
     { printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: shared" >&5
 printf "%s\n" "shared" >&6; };
