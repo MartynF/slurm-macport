@@ -22124,6 +22124,14 @@ fi
 
 CFLAGS=$old_CFLAGS
 
+ac_fn_c_check_func "$LINENO" "accept4" "ac_cv_func_accept4"
+if test "x$ac_cv_func_accept4" = xyes
+then :
+  printf "%s\n" "#define HAVE_ACCEPT4 1" >>confdefs.h
+
+fi
+
+
 ac_fn_c_check_header_compile "$LINENO" "mcheck.h" "ac_cv_header_mcheck_h" "$ac_includes_default"
 if test "x$ac_cv_header_mcheck_h" = xyes
 then :

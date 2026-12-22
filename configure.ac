@@ -138,6 +138,10 @@ AC_SEARCH_LIBS([timer_create],	[rt])
 AC_SEARCH_LIBS([dlopen],	[dl svdl])
 CFLAGS=$old_CFLAGS
 
+dnl accept4() is not POSIX and is missing on some systems, such as macOS.
+dnl net_accept() in src/common/net.c falls back to accept() and fcntl().
+AC_CHECK_FUNCS([accept4])
+
 dnl Checks for header files.
 dnl
 AC_CHECK_HEADERS(mcheck.h values.h socket.h sys/socket.h  \

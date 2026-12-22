@@ -95,20 +95,85 @@ strong_alias(net_stream_listen,		slurm_net_stream_listen);
 strong_alias(net_socket,		slurm_net_socket);
 strong_alias(net_accept,		slurm_net_accept);
 
+/*
+ * Set close-on-exec on fd, and set or clear O_NONBLOCK to match nonblock.
+ * Clearing matters for accept() on BSD and macOS differ from Linux accept4().
+ * On failure, close fd.
+ * RET fd, or -1 with errno set
+ */
+static int _set_socket_flags(int fd, bool nonblock)
+{
+	int flags, err;
+
+	if (fcntl(fd, F_SETFD, FD_CLOEXEC))
+		goto fail;
+
+	if ((flags = fcntl(fd, F_GETFL)) < 0)
+		goto fail;
+
+	if (nonblock)
+		flags |= O_NONBLOCK;
+	else
+		flags &= ~O_NONBLOCK;
+
+	if (fcntl(fd, F_SETFL, flags))
+		goto fail;
+
+	return fd;
+
+fail:
+	err = errno;
+	(void) close(fd);
+	errno = err;
+	return -1;
+}
+
+/*
+ * Unlike SOCK_CLOEXEC, setting close-on-exec after the call is not atomic.
+ */
+extern int net_socket_fcntl(int domain, int type, int protocol, bool nonblock)
+{
+	int fd;
+
+	if ((fd = socket(domain, type, protocol)) < 0)
+		return -1;
+
+	return _set_socket_flags(fd, nonblock);
+}
+
+extern int net_accept_fcntl(int fd, struct sockaddr *addr,
+			    socklen_t *addrlen, bool nonblock)
+{
+	int new_fd;
+
+	if ((new_fd = accept(fd, addr, addrlen)) < 0)
+		return -1;
+
+	return _set_socket_flags(new_fd, nonblock);
+}
+
 extern int net_socket(int domain, int type, int protocol, bool nonblock)
 {
+#if defined(SOCK_CLOEXEC) && defined(SOCK_NONBLOCK)
 	type |= SOCK_CLOEXEC;
 	if (nonblock)
 		type |= SOCK_NONBLOCK;
 
 	return socket(domain, type, protocol);
+#else
+	return net_socket_fcntl(domain, type, protocol, nonblock);
+#endif
 }
 
 extern int net_accept(int fd, struct sockaddr *addr, socklen_t *addrlen,
 		      bool nonblock)
 {
+#if defined(HAVE_ACCEPT4) && defined(SOCK_CLOEXEC) && defined(SOCK_NONBLOCK)
 	return accept4(fd, addr, addrlen,
 		       (SOCK_CLOEXEC | (nonblock ? SOCK_NONBLOCK : 0)));
+#else
+	return net_accept_fcntl(fd, addr, addrlen, nonblock);
+#endif
 }
 
 /* open a stream socket on an ephemeral port and put it into

@@ -75,6 +75,14 @@ extern int net_accept(int fd, struct sockaddr *addr, socklen_t *addrlen,
 		      bool nonblock);
 
 /*
+ * Fallbacks for net_socket() and net_accept() on systems without
+ * SOCK_CLOEXEC or accept4(). 
+ */
+extern int net_socket_fcntl(int domain, int type, int protocol, bool nonblock);
+extern int net_accept_fcntl(int fd, struct sockaddr *addr,
+			    socklen_t *addrlen, bool nonblock);
+
+/*
  * Toggle TCP_NODELAY on socket
  *
  * IN sock - target socket file descriptor

@@ -31,6 +31,7 @@ TESTS += xhash-test \
 	 xstring-test \
 	 parse_time-test \
 	 pack-test \
+	 net_socket-test \
 	 reverse_tree-test \
 	 tpu-layout-test \
 	 xahash-test
@@ -60,6 +61,8 @@ parse_time_test_CFLAGS= $(MYCFLAGS)
 parse_time_test_LDADD = $(LDADD) @CHECK_LIBS@
 pack_test_CFLAGS = $(MYCFLAGS)
 pack_test_LDADD = $(LDADD) @CHECK_LIBS@
+net_socket_test_CFLAGS = $(MYCFLAGS)
+net_socket_test_LDADD = $(LDADD) @CHECK_LIBS@
 reverse_tree_test_CFLAGS = $(MYCFLAGS)
 reverse_tree_test_LDADD = $(LDADD) @CHECK_LIBS@
 tpu_layout_test_CFLAGS = $(MYCFLAGS)
