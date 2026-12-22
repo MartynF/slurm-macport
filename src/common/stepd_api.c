@@ -159,7 +159,7 @@ _step_connect(const char *directory, const char *nodename,
 	if (step_id->step_het_comp != NO_VAL)
 		xstrfmtcatat(name, &pos, ".%u", step_id->step_het_comp);
 
-	if ((rc = slurm_open_unix_stream(name, 0, &fd))) {
+	if ((rc = slurm_open_unix_stream(name, false, &fd))) {
 		/* Can indicate race condition at step termination */
 		debug("%s: failed for %s: %s",
 		      __func__, name, slurm_strerror(rc));

@@ -1376,7 +1376,7 @@ static int _add_unix_listener(const conmgr_timeouts_t *timeouts,
 			      const conmgr_events_t *events, void *arg)
 {
 	slurm_addr_t addr = { 0 };
-	int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
+	int fd = net_socket(AF_UNIX, SOCK_STREAM, 0, false);
 	int rc = EINVAL;
 	socklen_t bind_len = 0;
 
@@ -1447,8 +1447,8 @@ static int _add_socket_listener(const conmgr_timeouts_t *timeouts,
 			continue;
 		}
 
-		fd = socket(addr->ai_family, addr->ai_socktype | SOCK_CLOEXEC,
-			    addr->ai_protocol);
+		fd = net_socket(addr->ai_family, addr->ai_socktype,
+				addr->ai_protocol, false);
 		if (fd < 0)
 			fatal("%s: [%s] Unable to create socket: %m",
 			      __func__, addrinfo_to_string(addr, true));
@@ -1566,11 +1566,11 @@ extern int conmgr_create_connect_socket(conmgr_con_type_t type,
 	socklen_t connect_len = 0;
 
 	if (addr->ss_family == AF_UNIX) {
-		fd = socket(addr->ss_family, (SOCK_STREAM | SOCK_CLOEXEC), 0);
+		fd = net_socket(addr->ss_family, SOCK_STREAM, 0, false);
 	} else if ((addr->ss_family == AF_INET) ||
 		   (addr->ss_family == AF_INET6)) {
-		fd = socket(addr->ss_family, (SOCK_STREAM | SOCK_CLOEXEC),
-			    IPPROTO_TCP);
+		fd = net_socket(addr->ss_family, SOCK_STREAM, IPPROTO_TCP,
+				false);
 	} else {
 		return EAFNOSUPPORT;
 	}

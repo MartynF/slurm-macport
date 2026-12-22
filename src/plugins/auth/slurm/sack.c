@@ -333,8 +333,7 @@ extern void init_sack_conmgr(void)
 		path = NULL; /* avoid reuse as it may point to runtime_socket */
 		xfree(runtime_socket);
 
-		if ((sack_fd = socket(AF_UNIX, (SOCK_STREAM | SOCK_CLOEXEC), 0))
-		     < 0)
+		if ((sack_fd = net_socket(AF_UNIX, SOCK_STREAM, 0, false)) < 0)
 			fatal("%s: socket() failed: %m", __func__);
 
 		/* set value of socket path */

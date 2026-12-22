@@ -573,8 +573,8 @@ extern int slurm_init_msg_engine(slurm_addr_t *addr, bool quiet)
 	if (quiet)
 		log_lvl = LOG_LEVEL_DEBUG;
 
-	if ((fd = socket(addr->ss_family, SOCK_STREAM | SOCK_CLOEXEC,
-			 IPPROTO_TCP)) < 0) {
+	if ((fd = net_socket(addr->ss_family, SOCK_STREAM, IPPROTO_TCP,
+			     false)) < 0) {
 		format_print(log_lvl, "Error creating slurm stream socket: %m");
 		return fd;
 	}
@@ -613,7 +613,7 @@ error:
 extern int slurm_accept_conn(int fd, slurm_addr_t *addr)
 {
 	socklen_t len = sizeof(*addr);
-	int sock = accept4(fd, (struct sockaddr *) addr, &len, SOCK_CLOEXEC);
+	int sock = net_accept(fd, (struct sockaddr *) addr, &len, false);
 	net_set_nodelay(sock, true, NULL);
 	return sock;
 }
@@ -630,8 +630,8 @@ extern void *slurm_accept_msg_conn(int fd, slurm_addr_t *addr)
 		socklen_t len = sizeof(*addr);
 		int err = SLURM_COMMUNICATIONS_RECEIVE_ERROR;
 
-		if ((sock = accept4(fd, (struct sockaddr *) addr, &len,
-				    SOCK_CLOEXEC)) >= 0) {
+		if ((sock = net_accept(fd, (struct sockaddr *) addr, &len,
+				       false)) >= 0) {
 			log_flag(NET, "%s: [fd:%d] accept()ed: fd:%d -> %pA",
 				 __func__, fd, sock, addr);
 			break;
@@ -680,8 +680,7 @@ extern int slurm_open_stream(slurm_addr_t *addr, bool retry)
 	}
 
 	while (true) {
-		fd = socket(addr->ss_family, SOCK_STREAM | SOCK_CLOEXEC,
-			    IPPROTO_TCP);
+		fd = net_socket(addr->ss_family, SOCK_STREAM, IPPROTO_TCP, false);
 		if (fd < 0) {
 			error("Error creating slurm stream socket: %m");
 			return SLURM_ERROR;
@@ -745,7 +744,7 @@ error:
 	return SLURM_ERROR;
 }
 
-extern int slurm_open_unix_stream(char *addr_name, int sock_flags, int *fd)
+extern int slurm_open_unix_stream(char *addr_name, bool cloexec, int *fd)
 {
 	struct sockaddr_un sa;
 	socklen_t slen;
@@ -759,7 +758,12 @@ extern int slurm_open_unix_stream(char *addr_name, int sock_flags, int *fd)
 		return rc;
 	}
 
-	if ((*fd = socket(AF_UNIX, SOCK_STREAM | sock_flags, 0)) < 0) {
+	if (cloexec)
+		*fd = net_socket(AF_UNIX, SOCK_STREAM, 0, false);
+	else
+		*fd = socket(AF_UNIX, SOCK_STREAM, 0);
+
+	if (*fd < 0) {
 		rc = errno;
 		error("%s: [%s]: socket() failed: %m", __func__, addr_name);
 		return rc;

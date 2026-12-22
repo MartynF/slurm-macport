@@ -177,7 +177,7 @@ _create_socket(const char *name)
 	}
 
 	/* create a unix domain stream socket */
-	if ((fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0)) < 0)
+	if ((fd = net_socket(AF_UNIX, SOCK_STREAM, 0, false)) < 0)
 		return -1;
 
 	memset(&addr, 0, sizeof(addr));
@@ -389,8 +389,8 @@ static int _msg_socket_accept(eio_obj_t *obj, list_t *objs)
 
 	debug3("Called _msg_socket_accept");
 
-	while ((fd = accept4(obj->fd, (struct sockaddr *) &addr, &len,
-			     SOCK_CLOEXEC)) < 0) {
+	while ((fd = net_accept(obj->fd, (struct sockaddr *) &addr, &len,
+				false)) < 0) {
 		if (errno == EINTR)
 			continue;
 		if ((errno == EAGAIN) ||

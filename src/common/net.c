@@ -92,6 +92,24 @@
  * for details.
  */
 strong_alias(net_stream_listen,		slurm_net_stream_listen);
+strong_alias(net_socket,		slurm_net_socket);
+strong_alias(net_accept,		slurm_net_accept);
+
+extern int net_socket(int domain, int type, int protocol, bool nonblock)
+{
+	type |= SOCK_CLOEXEC;
+	if (nonblock)
+		type |= SOCK_NONBLOCK;
+
+	return socket(domain, type, protocol);
+}
+
+extern int net_accept(int fd, struct sockaddr *addr, socklen_t *addrlen,
+		      bool nonblock)
+{
+	return accept4(fd, addr, addrlen,
+		       (SOCK_CLOEXEC | (nonblock ? SOCK_NONBLOCK : 0)));
+}
 
 /* open a stream socket on an ephemeral port and put it into
  * the listen state. fd and port are filled in with the new

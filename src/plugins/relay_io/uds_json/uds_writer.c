@@ -392,8 +392,7 @@ static bool _connect(uds_writer_t *writer)
 	 * rather than parking this thread: uds_writer_destroy() joins it with
 	 * no timeout, and a blocked send() here would hang step teardown.
 	 */
-	if ((fd = socket(AF_UNIX, SOCK_DGRAM | SOCK_CLOEXEC | SOCK_NONBLOCK,
-			 0)) < 0) {
+	if ((fd = net_socket(AF_UNIX, SOCK_DGRAM, 0, true)) < 0) {
 		/*
 		 * info() rather than error(), for the reason given above
 		 * _producer_drops_report(). Worth saying at all, unlike the

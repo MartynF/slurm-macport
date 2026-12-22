@@ -288,6 +288,8 @@
 
 /* net.[ch] functions */
 #define net_stream_listen	slurm_net_stream_listen
+#define net_socket		slurm_net_socket
+#define net_accept		slurm_net_accept
 
 /* node_conf.[ch] functions */
 #define init_node_conf          slurm_init_node_conf

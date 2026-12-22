@@ -52,6 +52,7 @@
 
 #include "src/common/eio.h"
 #include "src/common/macros.h"
+#include "src/common/net.h"
 #include "src/common/threadpool.h"
 #include "src/common/xmalloc.h"
 
@@ -175,8 +176,8 @@ static int _tree_listen_read(eio_obj_t *obj, list_t *objs)
 		if (!_is_fd_ready(obj->fd))
 			return 0;
 
-		while ((sd = accept4(obj->fd, (struct sockaddr *)&addr,
-				     &size, SOCK_CLOEXEC)) < 0) {
+		while ((sd = net_accept(obj->fd, (struct sockaddr *)&addr,
+					&size, false)) < 0) {
 			if (errno == EINTR)
 				continue;
 			if (errno == EAGAIN)    /* No more connections */
