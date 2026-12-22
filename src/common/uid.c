@@ -908,3 +908,21 @@ extern int set_supplementary_groups(uid_t uid, gid_t *gids, int ngids)
 	error("%s: Unable to setgroups(): %s", __func__, slurm_strerror(rc));
 	return rc;
 }
+
+extern int uid_set_real_effective(uid_t uid)
+{
+#ifdef HAVE_SETRESUID
+	return setresuid(uid, uid, -1);
+#else
+	return setreuid(uid, uid);
+#endif
+}
+
+extern int gid_set_real_effective(gid_t gid)
+{
+#ifdef HAVE_SETRESGID
+	return setresgid(gid, gid, -1);
+#else
+	return setregid(gid, gid);
+#endif
+}

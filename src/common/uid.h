@@ -209,4 +209,16 @@ extern int drop_supplementary_groups(uid_t uid, gid_t gid);
  */
 extern int set_supplementary_groups(uid_t uid, gid_t *gids, int ngids);
 
+/*
+ * Set the real and effective uid, wrapping setresuid() for portability.
+ * The fallback setreuid() also sets the saved uid, so only call this before
+ * exec() or _exit(). Async-signal-safe.
+ * IN uid - new real and effective uid
+ * RET 0, or -1 with errno set
+ */
+extern int uid_set_real_effective(uid_t uid);
+
+/* As uid_set_real_effective(), for the gid */
+extern int gid_set_real_effective(gid_t gid);
+
 #endif /*__SLURM_UID_UTILITY_H__*/
