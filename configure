@@ -24418,6 +24418,12 @@ then :
   printf "%s\n" "#define HAVE_SETRESUID 1" >>confdefs.h
 
 fi
+ac_fn_c_check_func "$LINENO" "fexecve" "ac_cv_func_fexecve"
+if test "x$ac_cv_func_fexecve" = xyes
+then :
+  printf "%s\n" "#define HAVE_FEXECVE 1" >>confdefs.h
+
+fi
 ac_fn_c_check_func "$LINENO" "get_current_dir_name" "ac_cv_func_get_current_dir_name"
 if test "x$ac_cv_func_get_current_dir_name" = xyes
 then :
