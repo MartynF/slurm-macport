@@ -61,10 +61,6 @@
 #include "src/common/slurm_protocol_defs.h"
 #include "src/common/xrandom.h"
 
-#if defined(__FreeBSD__) || defined(__NetBSD__)
-#define	SOL_TCP		IPPROTO_TCP
-#endif
-
 #if defined(__APPLE__) || defined(__FreeBSD__) || defined(__NetBSD__)
 #include <sys/param.h>
 #include <sys/ucred.h>
@@ -239,31 +235,36 @@ extern void net_set_keep_alive(int sock)
 	}
 
 /*
- * TCP_KEEPIDLE used to be defined in FreeBSD, then went away, then came
- * back in 9.0.
- *
- * Removing this call might decrease the robustness of communications,
- * but will probably have no noticeable effect.
+ * Tune keepalive where the options exist. macOS lacks TCP_KEEPIDLE and names
+ * the idle time option TCP_KEEPALIVE instead.
  */
-#if !defined (__APPLE__) && (! defined(__FreeBSD__) || (__FreeBSD_version > 900000))
+#ifdef TCP_KEEPINTVL
 	if (slurm_conf.keepalive_interval != NO_VAL) {
 		opt_int = slurm_conf.keepalive_interval;
-		if (setsockopt(sock, SOL_TCP, TCP_KEEPINTVL,
+		if (setsockopt(sock, IPPROTO_TCP, TCP_KEEPINTVL,
 			       &opt_int, opt_len) < 0) {
 			error("Unable to set keepalive interval: %m");
 			return;
 		}
 	}
+#endif
+#ifdef TCP_KEEPCNT
 	if (slurm_conf.keepalive_probes != NO_VAL) {
 		opt_int = (int) slurm_conf.keepalive_probes;
-		if (setsockopt(sock, SOL_TCP, TCP_KEEPCNT,
+		if (setsockopt(sock, IPPROTO_TCP, TCP_KEEPCNT,
 			       &opt_int, opt_len) < 0) {
 			error("Unable to set keepalive probes: %m");
 			return;
 		}
 	}
+#endif
+#if defined(TCP_KEEPIDLE) || defined(TCP_KEEPALIVE)
 	opt_int = slurm_conf.keepalive_time;
-	if (setsockopt(sock, SOL_TCP, TCP_KEEPIDLE, &opt_int, opt_len) < 0) {
+#ifdef TCP_KEEPIDLE
+	if (setsockopt(sock, IPPROTO_TCP, TCP_KEEPIDLE, &opt_int, opt_len) < 0) {
+#else
+	if (setsockopt(sock, IPPROTO_TCP, TCP_KEEPALIVE, &opt_int, opt_len) < 0) {
+#endif
 		error("Unable to set keepalive socket time: %m");
 		return;
 	}
@@ -279,11 +280,11 @@ extern void net_set_keep_alive(int sock)
 	     opt_linger.l_linger, sock);
 
 	opt_len = sizeof(opt_len);
-	getsockopt(sock, SOL_TCP, TCP_KEEPINTVL, &opt_int, &opt_len);
+	getsockopt(sock, IPPROTO_TCP, TCP_KEEPINTVL, &opt_int, &opt_len);
 	info("got keepalive_interval is %d on fd %d", opt_int, sock);
-	getsockopt(sock, SOL_TCP, TCP_KEEPCNT, &opt_int, &opt_len);
+	getsockopt(sock, IPPROTO_TCP, TCP_KEEPCNT, &opt_int, &opt_len);
 	info("got keepalive_probes is %d on fd %d", opt_int, sock);
-	getsockopt(sock, SOL_TCP, TCP_KEEPIDLE, &opt_int, &opt_len);
+	getsockopt(sock, IPPROTO_TCP, TCP_KEEPIDLE, &opt_int, &opt_len);
 	info("got keepalive_time is %d on fd %d", opt_int, sock);
 #endif
 }
@@ -300,7 +301,7 @@ extern int net_set_nodelay(int sock, bool set, const char *con_name)
 	else
 		opt_int = 0;
 
-	if (setsockopt(sock, SOL_TCP, TCP_NODELAY, &opt_int, sizeof(int))) {
+	if (setsockopt(sock, IPPROTO_TCP, TCP_NODELAY, &opt_int, sizeof(int))) {
 		int rc = errno;
 		char lcon_name[CON_NAME_PLACE_HOLDER_LEN] = {0};
 
