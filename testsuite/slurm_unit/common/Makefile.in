@@ -104,6 +104,7 @@ TESTS = log-test$(EXEEXT) dependency-test$(EXEEXT) $(am__EXEEXT_1) \
 @HAVE_CHECK_TRUE@	 xstring-test \
 @HAVE_CHECK_TRUE@	 parse_time-test \
 @HAVE_CHECK_TRUE@	 pack-test \
+@HAVE_CHECK_TRUE@	 fd_wakeup-test \
 @HAVE_CHECK_TRUE@	 reverse_tree-test \
 @HAVE_CHECK_TRUE@	 tpu-layout-test \
 @HAVE_CHECK_TRUE@	 xahash-test
@@ -179,6 +180,7 @@ CONFIG_CLEAN_VPATH_FILES =
 @HAVE_CHECK_TRUE@	sluid-test$(EXEEXT) xbase64-test$(EXEEXT) \
 @HAVE_CHECK_TRUE@	xstring-test$(EXEEXT) \
 @HAVE_CHECK_TRUE@	parse_time-test$(EXEEXT) pack-test$(EXEEXT) \
+@HAVE_CHECK_TRUE@	fd_wakeup-test$(EXEEXT) \
 @HAVE_CHECK_TRUE@	reverse_tree-test$(EXEEXT) \
 @HAVE_CHECK_TRUE@	tpu-layout-test$(EXEEXT) xahash-test$(EXEEXT)
 @HAVE_CHECK_TRUE@@HAVE_LUA_TRUE@am__EXEEXT_2 = lua-test$(EXEEXT)
@@ -212,6 +214,13 @@ dns_test_OBJECTS = dns_test-dns-test.$(OBJEXT)
 dns_test_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) \
 	$(LIBTOOLFLAGS) --mode=link $(CCLD) $(dns_test_CFLAGS) \
 	$(CFLAGS) $(AM_LDFLAGS) $(LDFLAGS) -o $@
+fd_wakeup_test_SOURCES = fd_wakeup-test.c
+fd_wakeup_test_OBJECTS = fd_wakeup_test-fd_wakeup-test.$(OBJEXT)
+@HAVE_CHECK_TRUE@fd_wakeup_test_DEPENDENCIES = $(am__DEPENDENCIES_2)
+fd_wakeup_test_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC \
+	$(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=link $(CCLD) \
+	$(fd_wakeup_test_CFLAGS) $(CFLAGS) $(AM_LDFLAGS) $(LDFLAGS) -o \
+	$@
 http_test_SOURCES = http-test.c
 http_test_OBJECTS = http_test-http-test.$(OBJEXT)
 @HAVE_CHECK_TRUE@http_test_DEPENDENCIES = $(am__DEPENDENCIES_2)
@@ -318,6 +327,7 @@ am__depfiles_remade = ./$(DEPDIR)/buf_test-buf-test.Po \
 	./$(DEPDIR)/data_test-data-test.Po \
 	./$(DEPDIR)/dependency-test.Po \
 	./$(DEPDIR)/dns_test-dns-test.Po \
+	./$(DEPDIR)/fd_wakeup_test-fd_wakeup-test.Po \
 	./$(DEPDIR)/http_test-http-test.Po ./$(DEPDIR)/log-test.Po \
 	./$(DEPDIR)/lua_test-lua-test.Po \
 	./$(DEPDIR)/pack_test-pack-test.Po \
@@ -350,7 +360,7 @@ am__v_CCLD_ = $(am__v_CCLD_@AM_DEFAULT_V@)
 am__v_CCLD_0 = @echo "  CCLD    " $@;
 am__v_CCLD_1 = 
 SOURCES = buf-test.c data-test.c dependency-test.c dns-test.c \
-	http-test.c log-test.c lua-test.c pack-test.c \
+	fd_wakeup-test.c http-test.c log-test.c lua-test.c pack-test.c \
 	parse_time-test.c persist_conn-test.c reverse_tree-test.c \
 	sluid-test.c tpu-layout-test.c xahash-test.c xbase64-test.c \
 	xhash-test.c xstring-test.c
@@ -904,6 +914,8 @@ LDADD = -ldl -lpthread $(LIB_SLURM)
 @HAVE_CHECK_TRUE@parse_time_test_LDADD = $(LDADD) @CHECK_LIBS@
 @HAVE_CHECK_TRUE@pack_test_CFLAGS = $(MYCFLAGS)
 @HAVE_CHECK_TRUE@pack_test_LDADD = $(LDADD) @CHECK_LIBS@
+@HAVE_CHECK_TRUE@fd_wakeup_test_CFLAGS = $(MYCFLAGS)
+@HAVE_CHECK_TRUE@fd_wakeup_test_LDADD = $(LDADD) @CHECK_LIBS@
 @HAVE_CHECK_TRUE@reverse_tree_test_CFLAGS = $(MYCFLAGS)
 @HAVE_CHECK_TRUE@reverse_tree_test_LDADD = $(LDADD) @CHECK_LIBS@
 @HAVE_CHECK_TRUE@tpu_layout_test_CFLAGS = $(MYCFLAGS)
@@ -970,6 +982,10 @@ dns-test$(EXEEXT): $(dns_test_OBJECTS) $(dns_test_DEPENDENCIES) $(EXTRA_dns_test
 	@rm -f dns-test$(EXEEXT)
 	$(AM_V_CCLD)$(dns_test_LINK) $(dns_test_OBJECTS) $(dns_test_LDADD) $(LIBS)
 
+fd_wakeup-test$(EXEEXT): $(fd_wakeup_test_OBJECTS) $(fd_wakeup_test_DEPENDENCIES) $(EXTRA_fd_wakeup_test_DEPENDENCIES) 
+	@rm -f fd_wakeup-test$(EXEEXT)
+	$(AM_V_CCLD)$(fd_wakeup_test_LINK) $(fd_wakeup_test_OBJECTS) $(fd_wakeup_test_LDADD) $(LIBS)
+
 http-test$(EXEEXT): $(http_test_OBJECTS) $(http_test_DEPENDENCIES) $(EXTRA_http_test_DEPENDENCIES) 
 	@rm -f http-test$(EXEEXT)
 	$(AM_V_CCLD)$(http_test_LINK) $(http_test_OBJECTS) $(http_test_LDADD) $(LIBS)
@@ -1032,6 +1048,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/data_test-data-test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/dependency-test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/dns_test-dns-test.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/fd_wakeup_test-fd_wakeup-test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/http_test-http-test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/log-test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/lua_test-lua-test.Po@am__quote@ # am--include-marker
@@ -1114,6 +1131,20 @@ dns_test-dns-test.obj: dns-test.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='dns-test.c' object='dns_test-dns-test.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(dns_test_CFLAGS) $(CFLAGS) -c -o dns_test-dns-test.obj `if test -f 'dns-test.c'; then $(CYGPATH_W) 'dns-test.c'; else $(CYGPATH_W) '$(srcdir)/dns-test.c'; fi`
+
+fd_wakeup_test-fd_wakeup-test.o: fd_wakeup-test.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(fd_wakeup_test_CFLAGS) $(CFLAGS) -MT fd_wakeup_test-fd_wakeup-test.o -MD -MP -MF $(DEPDIR)/fd_wakeup_test-fd_wakeup-test.Tpo -c -o fd_wakeup_test-fd_wakeup-test.o `test -f 'fd_wakeup-test.c' || echo '$(srcdir)/'`fd_wakeup-test.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/fd_wakeup_test-fd_wakeup-test.Tpo $(DEPDIR)/fd_wakeup_test-fd_wakeup-test.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='fd_wakeup-test.c' object='fd_wakeup_test-fd_wakeup-test.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(fd_wakeup_test_CFLAGS) $(CFLAGS) -c -o fd_wakeup_test-fd_wakeup-test.o `test -f 'fd_wakeup-test.c' || echo '$(srcdir)/'`fd_wakeup-test.c
+
+fd_wakeup_test-fd_wakeup-test.obj: fd_wakeup-test.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(fd_wakeup_test_CFLAGS) $(CFLAGS) -MT fd_wakeup_test-fd_wakeup-test.obj -MD -MP -MF $(DEPDIR)/fd_wakeup_test-fd_wakeup-test.Tpo -c -o fd_wakeup_test-fd_wakeup-test.obj `if test -f 'fd_wakeup-test.c'; then $(CYGPATH_W) 'fd_wakeup-test.c'; else $(CYGPATH_W) '$(srcdir)/fd_wakeup-test.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/fd_wakeup_test-fd_wakeup-test.Tpo $(DEPDIR)/fd_wakeup_test-fd_wakeup-test.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='fd_wakeup-test.c' object='fd_wakeup_test-fd_wakeup-test.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(fd_wakeup_test_CFLAGS) $(CFLAGS) -c -o fd_wakeup_test-fd_wakeup-test.obj `if test -f 'fd_wakeup-test.c'; then $(CYGPATH_W) 'fd_wakeup-test.c'; else $(CYGPATH_W) '$(srcdir)/fd_wakeup-test.c'; fi`
 
 http_test-http-test.o: http-test.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(http_test_CFLAGS) $(CFLAGS) -MT http_test-http-test.o -MD -MP -MF $(DEPDIR)/http_test-http-test.Tpo -c -o http_test-http-test.o `test -f 'http-test.c' || echo '$(srcdir)/'`http-test.c
@@ -1645,6 +1676,13 @@ pack-test.log: pack-test$(EXEEXT)
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
 	"$$tst" $(AM_TESTS_FD_REDIRECT)
+fd_wakeup-test.log: fd_wakeup-test$(EXEEXT)
+	@p='fd_wakeup-test$(EXEEXT)'; \
+	b='fd_wakeup-test'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
 reverse_tree-test.log: reverse_tree-test$(EXEEXT)
 	@p='reverse_tree-test$(EXEEXT)'; \
 	b='reverse_tree-test'; \
@@ -1737,6 +1775,7 @@ distclean: distclean-recursive
 	-rm -f ./$(DEPDIR)/data_test-data-test.Po
 	-rm -f ./$(DEPDIR)/dependency-test.Po
 	-rm -f ./$(DEPDIR)/dns_test-dns-test.Po
+	-rm -f ./$(DEPDIR)/fd_wakeup_test-fd_wakeup-test.Po
 	-rm -f ./$(DEPDIR)/http_test-http-test.Po
 	-rm -f ./$(DEPDIR)/log-test.Po
 	-rm -f ./$(DEPDIR)/lua_test-lua-test.Po
@@ -1799,6 +1838,7 @@ maintainer-clean: maintainer-clean-recursive
 	-rm -f ./$(DEPDIR)/data_test-data-test.Po
 	-rm -f ./$(DEPDIR)/dependency-test.Po
 	-rm -f ./$(DEPDIR)/dns_test-dns-test.Po
+	-rm -f ./$(DEPDIR)/fd_wakeup_test-fd_wakeup-test.Po
 	-rm -f ./$(DEPDIR)/http_test-http-test.Po
 	-rm -f ./$(DEPDIR)/log-test.Po
 	-rm -f ./$(DEPDIR)/lua_test-lua-test.Po

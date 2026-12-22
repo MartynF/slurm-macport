@@ -149,8 +149,16 @@ AC_CHECK_HEADERS(mcheck.h values.h socket.h sys/socket.h  \
 		 pty.h utmp.h \
 		 sys/syslog.h linux/sched.h \
 		 kstat.h paths.h limits.h sys/statfs.h sys/ptrace.h \
-		 float.h sys/statvfs.h
+		 float.h sys/statvfs.h sys/eventfd.h
 		)
+
+dnl macOS has pipe2() from 27.0; require it.
+case "$host" in
+*-darwin*)
+	AC_CHECK_FUNC([pipe2], [],
+		[AC_MSG_ERROR([macOS 27 or later is required (no pipe2())])])
+	;;
+esac
 AC_HEADER_SYS_WAIT
 
 # Workaround for transition of autoconf/glibc issues in deprecation of the

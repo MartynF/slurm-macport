@@ -34,7 +34,6 @@
 \*****************************************************************************/
 
 #include <signal.h>
-#include <sys/eventfd.h>
 
 #include "src/common/fd.h"
 #include "src/common/read_config.h"
@@ -46,6 +45,7 @@ pthread_mutex_t salloc_destroy_sig_lock = PTHREAD_MUTEX_INITIALIZER;
 int salloc_destroy_sig = 0;
 
 int salloc_sig_eventfd = -1;
+static int salloc_sig_wake_fd = -1;
 
 #define SALLOC_SIGNALS \
 	X(SIGHUP, sighup) \
@@ -60,8 +60,6 @@ int salloc_sig_eventfd = -1;
 
 static void _on_signal(int signo)
 {
-	uint64_t val = 1;
-	int write_rc = SLURM_ERROR;
 	int tmp_command_pid = -1;
 
 	slurm_mutex_lock(&salloc_destroy_sig_lock);
@@ -73,13 +71,8 @@ static void _on_signal(int signo)
 	 * running poll() on it. This must be done after writing
 	 * salloc_destroy_sig.
 	 */
-	xassert(salloc_sig_eventfd != -1);
-
-	safe_write(salloc_sig_eventfd, &val, sizeof(uint64_t));
-	write_rc = SLURM_SUCCESS;
-rwfail:
-	if (write_rc != SLURM_SUCCESS)
-		error("Failed to write event to salloc_sig_eventfd");
+	if (fd_wakeup_signal(salloc_sig_wake_fd))
+		error("Failed to write event to salloc_sig_eventfd: %m");
 
 	debug("Got signal %d", signo);
 
@@ -124,10 +117,8 @@ SALLOC_SIGNALS
 
 extern void salloc_sig_init(void)
 {
-	if ((salloc_sig_eventfd = eventfd(0, EFD_CLOEXEC | EFD_NONBLOCK)) ==
-	    -1) {
-		fatal("Could not create eventfd for salloc signal handling: %m");
-	}
+	if (fd_wakeup_create(&salloc_sig_eventfd, &salloc_sig_wake_fd))
+		fatal("Could not create wakeup fd for salloc signal handling: %m");
 
 #define X(sig, str) conmgr_add_work_signal(sig, _on_##str, NULL);
 	SALLOC_SIGNALS
