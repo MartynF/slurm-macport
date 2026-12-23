@@ -1472,8 +1472,8 @@ static bool _attempt_accept(conmgr_fd_t *con)
 	slurm_mutex_unlock(&mgr.mutex);
 
 	/* try to get the new file descriptor and retry on errors */
-	if ((fd = accept4(input_fd, (struct sockaddr *) &addr, &addrlen,
-			  SOCK_CLOEXEC)) < 0) {
+	if ((fd = net_accept(input_fd, (struct sockaddr *) &addr, &addrlen,
+			     false)) < 0) {
 		int accept_errno = errno;
 
 		if (accept_errno == EINTR) {

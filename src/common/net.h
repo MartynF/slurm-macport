@@ -60,6 +60,29 @@ extern int net_stream_listen(int *fd, uint16_t *port);
 extern void net_set_keep_alive(int sock);
 
 /*
+ * Wrap socket() for portability
+ * IN nonblock - true for a non-blocking socket
+ * RET new descriptor, or -1 with errno set
+ */
+extern int net_socket(int domain, int type, int protocol, bool nonblock);
+
+/*
+ * Wrap accept() for portability
+ * IN nonblock - true for a non-blocking socket
+ * RET new descriptor, or -1 with errno set
+ */
+extern int net_accept(int fd, struct sockaddr *addr, socklen_t *addrlen,
+		      bool nonblock);
+
+/*
+ * Fallbacks for net_socket() and net_accept() on systems without
+ * SOCK_CLOEXEC or accept4(). 
+ */
+extern int net_socket_fcntl(int domain, int type, int protocol, bool nonblock);
+extern int net_accept_fcntl(int fd, struct sockaddr *addr,
+			    socklen_t *addrlen, bool nonblock);
+
+/*
  * Toggle TCP_NODELAY on socket
  *
  * IN sock - target socket file descriptor

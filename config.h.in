@@ -24,6 +24,9 @@
 /* Make sure we get the 1.8 HDF5 API */
 #undef H5_USE_18_API
 
+/* Define to 1 if you have the 'accept4' function. */
+#undef HAVE_ACCEPT4
+
 /* Define if you are compiling with bpf. */
 #undef HAVE_BPF
 

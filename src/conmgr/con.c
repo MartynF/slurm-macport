@@ -614,17 +614,38 @@ static void _check_timeouts(const conmgr_timeouts_t *timeouts)
 	xassert(!timespec_is_zero(timeouts->write_complete));
 }
 
+/*
+ * Get whether a socket is listening, for sanity checking new connections.
+ * IN fd - socket to check
+ * IN expected - listening state to assume where the check is unsupported
+ * OUT listening_ptr - set to whether fd is listening
+ * RET SLURM_SUCCESS or errno
+ */
+static int _get_fd_listening(int fd, bool expected, int *listening_ptr)
+{
+	socklen_t len = sizeof(*listening_ptr);
+
+	if (!getsockopt(fd, SOL_SOCKET, SO_ACCEPTCONN, listening_ptr, &len))
+		return SLURM_SUCCESS;
+
+	/* macOS defines SO_ACCEPTCONN but getsockopt() rejects it */
+	if (errno == ENOPROTOOPT) {
+		*listening_ptr = expected;
+		return SLURM_SUCCESS;
+	}
+
+	return errno;
+}
+
 static int _validate_socket_fd(int input_fd, int output_fd, const bool has_in,
 			       const bool has_out, bool is_listen)
 {
 	int in_listening = 0, out_listening = 0;
 
 	if (has_in) {
-		socklen_t len = sizeof(in_listening);
+		int rc = _get_fd_listening(input_fd, is_listen, &in_listening);
 
-		if (getsockopt(input_fd, SOL_SOCKET, SO_ACCEPTCONN,
-			       &in_listening, &len)) {
-			int rc = errno;
+		if (rc) {
 			log_flag(CONMGR, "%s: [fd:%d->%d] getsockopt(fd:%d, SO_ACCEPTCONN) failed: %s",
 				 __func__, input_fd, output_fd, input_fd,
 				 slurm_strerror(rc));
@@ -633,11 +654,9 @@ static int _validate_socket_fd(int input_fd, int output_fd, const bool has_in,
 	}
 
 	if (has_out) {
-		socklen_t len = sizeof(out_listening);
+		int rc = _get_fd_listening(output_fd, false, &out_listening);
 
-		if (getsockopt(output_fd, SOL_SOCKET, SO_ACCEPTCONN,
-			       &out_listening, &len)) {
-			int rc = errno;
+		if (rc) {
 			log_flag(CONMGR, "%s: [fd:%d->%d] getsockopt(fd:%d, SO_ACCEPTCONN) failed: %s",
 				 __func__, input_fd, output_fd, output_fd,
 				 slurm_strerror(rc));
@@ -1376,7 +1395,7 @@ static int _add_unix_listener(const conmgr_timeouts_t *timeouts,
 			      const conmgr_events_t *events, void *arg)
 {
 	slurm_addr_t addr = { 0 };
-	int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
+	int fd = net_socket(AF_UNIX, SOCK_STREAM, 0, false);
 	int rc = EINVAL;
 	socklen_t bind_len = 0;
 
@@ -1447,8 +1466,8 @@ static int _add_socket_listener(const conmgr_timeouts_t *timeouts,
 			continue;
 		}
 
-		fd = socket(addr->ai_family, addr->ai_socktype | SOCK_CLOEXEC,
-			    addr->ai_protocol);
+		fd = net_socket(addr->ai_family, addr->ai_socktype,
+				addr->ai_protocol, false);
 		if (fd < 0)
 			fatal("%s: [%s] Unable to create socket: %m",
 			      __func__, addrinfo_to_string(addr, true));
@@ -1566,11 +1585,11 @@ extern int conmgr_create_connect_socket(conmgr_con_type_t type,
 	socklen_t connect_len = 0;
 
 	if (addr->ss_family == AF_UNIX) {
-		fd = socket(addr->ss_family, (SOCK_STREAM | SOCK_CLOEXEC), 0);
+		fd = net_socket(addr->ss_family, SOCK_STREAM, 0, false);
 	} else if ((addr->ss_family == AF_INET) ||
 		   (addr->ss_family == AF_INET6)) {
-		fd = socket(addr->ss_family, (SOCK_STREAM | SOCK_CLOEXEC),
-			    IPPROTO_TCP);
+		fd = net_socket(addr->ss_family, SOCK_STREAM, IPPROTO_TCP,
+				false);
 	} else {
 		return EAFNOSUPPORT;
 	}

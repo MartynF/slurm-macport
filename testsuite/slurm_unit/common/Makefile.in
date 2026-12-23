@@ -104,6 +104,7 @@ TESTS = log-test$(EXEEXT) dependency-test$(EXEEXT) $(am__EXEEXT_1) \
 @HAVE_CHECK_TRUE@	 xstring-test \
 @HAVE_CHECK_TRUE@	 parse_time-test \
 @HAVE_CHECK_TRUE@	 pack-test \
+@HAVE_CHECK_TRUE@	 net_socket-test \
 @HAVE_CHECK_TRUE@	 reverse_tree-test \
 @HAVE_CHECK_TRUE@	 tpu-layout-test \
 @HAVE_CHECK_TRUE@	 xahash-test
@@ -179,6 +180,7 @@ CONFIG_CLEAN_VPATH_FILES =
 @HAVE_CHECK_TRUE@	sluid-test$(EXEEXT) xbase64-test$(EXEEXT) \
 @HAVE_CHECK_TRUE@	xstring-test$(EXEEXT) \
 @HAVE_CHECK_TRUE@	parse_time-test$(EXEEXT) pack-test$(EXEEXT) \
+@HAVE_CHECK_TRUE@	net_socket-test$(EXEEXT) \
 @HAVE_CHECK_TRUE@	reverse_tree-test$(EXEEXT) \
 @HAVE_CHECK_TRUE@	tpu-layout-test$(EXEEXT) xahash-test$(EXEEXT)
 @HAVE_CHECK_TRUE@@HAVE_LUA_TRUE@am__EXEEXT_2 = lua-test$(EXEEXT)
@@ -231,6 +233,13 @@ lua_test_OBJECTS = lua_test-lua-test.$(OBJEXT)
 lua_test_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) \
 	$(LIBTOOLFLAGS) --mode=link $(CCLD) $(lua_test_CFLAGS) \
 	$(CFLAGS) $(AM_LDFLAGS) $(LDFLAGS) -o $@
+net_socket_test_SOURCES = net_socket-test.c
+net_socket_test_OBJECTS = net_socket_test-net_socket-test.$(OBJEXT)
+@HAVE_CHECK_TRUE@net_socket_test_DEPENDENCIES = $(am__DEPENDENCIES_2)
+net_socket_test_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC \
+	$(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=link $(CCLD) \
+	$(net_socket_test_CFLAGS) $(CFLAGS) $(AM_LDFLAGS) $(LDFLAGS) \
+	-o $@
 pack_test_SOURCES = pack-test.c
 pack_test_OBJECTS = pack_test-pack-test.$(OBJEXT)
 @HAVE_CHECK_TRUE@pack_test_DEPENDENCIES = $(am__DEPENDENCIES_2)
@@ -320,6 +329,7 @@ am__depfiles_remade = ./$(DEPDIR)/buf_test-buf-test.Po \
 	./$(DEPDIR)/dns_test-dns-test.Po \
 	./$(DEPDIR)/http_test-http-test.Po ./$(DEPDIR)/log-test.Po \
 	./$(DEPDIR)/lua_test-lua-test.Po \
+	./$(DEPDIR)/net_socket_test-net_socket-test.Po \
 	./$(DEPDIR)/pack_test-pack-test.Po \
 	./$(DEPDIR)/parse_time_test-parse_time-test.Po \
 	./$(DEPDIR)/persist_conn_test-persist_conn-test.Po \
@@ -350,10 +360,10 @@ am__v_CCLD_ = $(am__v_CCLD_@AM_DEFAULT_V@)
 am__v_CCLD_0 = @echo "  CCLD    " $@;
 am__v_CCLD_1 = 
 SOURCES = buf-test.c data-test.c dependency-test.c dns-test.c \
-	http-test.c log-test.c lua-test.c pack-test.c \
-	parse_time-test.c persist_conn-test.c reverse_tree-test.c \
-	sluid-test.c tpu-layout-test.c xahash-test.c xbase64-test.c \
-	xhash-test.c xstring-test.c
+	http-test.c log-test.c lua-test.c net_socket-test.c \
+	pack-test.c parse_time-test.c persist_conn-test.c \
+	reverse_tree-test.c sluid-test.c tpu-layout-test.c \
+	xahash-test.c xbase64-test.c xhash-test.c xstring-test.c
 RECURSIVE_TARGETS = all-recursive check-recursive cscopelist-recursive \
 	ctags-recursive dvi-recursive html-recursive info-recursive \
 	install-data-recursive install-dvi-recursive \
@@ -904,6 +914,8 @@ LDADD = -ldl -lpthread $(LIB_SLURM)
 @HAVE_CHECK_TRUE@parse_time_test_LDADD = $(LDADD) @CHECK_LIBS@
 @HAVE_CHECK_TRUE@pack_test_CFLAGS = $(MYCFLAGS)
 @HAVE_CHECK_TRUE@pack_test_LDADD = $(LDADD) @CHECK_LIBS@
+@HAVE_CHECK_TRUE@net_socket_test_CFLAGS = $(MYCFLAGS)
+@HAVE_CHECK_TRUE@net_socket_test_LDADD = $(LDADD) @CHECK_LIBS@
 @HAVE_CHECK_TRUE@reverse_tree_test_CFLAGS = $(MYCFLAGS)
 @HAVE_CHECK_TRUE@reverse_tree_test_LDADD = $(LDADD) @CHECK_LIBS@
 @HAVE_CHECK_TRUE@tpu_layout_test_CFLAGS = $(MYCFLAGS)
@@ -982,6 +994,10 @@ lua-test$(EXEEXT): $(lua_test_OBJECTS) $(lua_test_DEPENDENCIES) $(EXTRA_lua_test
 	@rm -f lua-test$(EXEEXT)
 	$(AM_V_CCLD)$(lua_test_LINK) $(lua_test_OBJECTS) $(lua_test_LDADD) $(LIBS)
 
+net_socket-test$(EXEEXT): $(net_socket_test_OBJECTS) $(net_socket_test_DEPENDENCIES) $(EXTRA_net_socket_test_DEPENDENCIES) 
+	@rm -f net_socket-test$(EXEEXT)
+	$(AM_V_CCLD)$(net_socket_test_LINK) $(net_socket_test_OBJECTS) $(net_socket_test_LDADD) $(LIBS)
+
 pack-test$(EXEEXT): $(pack_test_OBJECTS) $(pack_test_DEPENDENCIES) $(EXTRA_pack_test_DEPENDENCIES) 
 	@rm -f pack-test$(EXEEXT)
 	$(AM_V_CCLD)$(pack_test_LINK) $(pack_test_OBJECTS) $(pack_test_LDADD) $(LIBS)
@@ -1035,6 +1051,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/http_test-http-test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/log-test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/lua_test-lua-test.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/net_socket_test-net_socket-test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/pack_test-pack-test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/parse_time_test-parse_time-test.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/persist_conn_test-persist_conn-test.Po@am__quote@ # am--include-marker
@@ -1142,6 +1159,20 @@ lua_test-lua-test.obj: lua-test.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='lua-test.c' object='lua_test-lua-test.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(lua_test_CFLAGS) $(CFLAGS) -c -o lua_test-lua-test.obj `if test -f 'lua-test.c'; then $(CYGPATH_W) 'lua-test.c'; else $(CYGPATH_W) '$(srcdir)/lua-test.c'; fi`
+
+net_socket_test-net_socket-test.o: net_socket-test.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(net_socket_test_CFLAGS) $(CFLAGS) -MT net_socket_test-net_socket-test.o -MD -MP -MF $(DEPDIR)/net_socket_test-net_socket-test.Tpo -c -o net_socket_test-net_socket-test.o `test -f 'net_socket-test.c' || echo '$(srcdir)/'`net_socket-test.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/net_socket_test-net_socket-test.Tpo $(DEPDIR)/net_socket_test-net_socket-test.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='net_socket-test.c' object='net_socket_test-net_socket-test.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(net_socket_test_CFLAGS) $(CFLAGS) -c -o net_socket_test-net_socket-test.o `test -f 'net_socket-test.c' || echo '$(srcdir)/'`net_socket-test.c
+
+net_socket_test-net_socket-test.obj: net_socket-test.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(net_socket_test_CFLAGS) $(CFLAGS) -MT net_socket_test-net_socket-test.obj -MD -MP -MF $(DEPDIR)/net_socket_test-net_socket-test.Tpo -c -o net_socket_test-net_socket-test.obj `if test -f 'net_socket-test.c'; then $(CYGPATH_W) 'net_socket-test.c'; else $(CYGPATH_W) '$(srcdir)/net_socket-test.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/net_socket_test-net_socket-test.Tpo $(DEPDIR)/net_socket_test-net_socket-test.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='net_socket-test.c' object='net_socket_test-net_socket-test.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(net_socket_test_CFLAGS) $(CFLAGS) -c -o net_socket_test-net_socket-test.obj `if test -f 'net_socket-test.c'; then $(CYGPATH_W) 'net_socket-test.c'; else $(CYGPATH_W) '$(srcdir)/net_socket-test.c'; fi`
 
 pack_test-pack-test.o: pack-test.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(pack_test_CFLAGS) $(CFLAGS) -MT pack_test-pack-test.o -MD -MP -MF $(DEPDIR)/pack_test-pack-test.Tpo -c -o pack_test-pack-test.o `test -f 'pack-test.c' || echo '$(srcdir)/'`pack-test.c
@@ -1645,6 +1676,13 @@ pack-test.log: pack-test$(EXEEXT)
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
 	"$$tst" $(AM_TESTS_FD_REDIRECT)
+net_socket-test.log: net_socket-test$(EXEEXT)
+	@p='net_socket-test$(EXEEXT)'; \
+	b='net_socket-test'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
 reverse_tree-test.log: reverse_tree-test$(EXEEXT)
 	@p='reverse_tree-test$(EXEEXT)'; \
 	b='reverse_tree-test'; \
@@ -1740,6 +1778,7 @@ distclean: distclean-recursive
 	-rm -f ./$(DEPDIR)/http_test-http-test.Po
 	-rm -f ./$(DEPDIR)/log-test.Po
 	-rm -f ./$(DEPDIR)/lua_test-lua-test.Po
+	-rm -f ./$(DEPDIR)/net_socket_test-net_socket-test.Po
 	-rm -f ./$(DEPDIR)/pack_test-pack-test.Po
 	-rm -f ./$(DEPDIR)/parse_time_test-parse_time-test.Po
 	-rm -f ./$(DEPDIR)/persist_conn_test-persist_conn-test.Po
@@ -1802,6 +1841,7 @@ maintainer-clean: maintainer-clean-recursive
 	-rm -f ./$(DEPDIR)/http_test-http-test.Po
 	-rm -f ./$(DEPDIR)/log-test.Po
 	-rm -f ./$(DEPDIR)/lua_test-lua-test.Po
+	-rm -f ./$(DEPDIR)/net_socket_test-net_socket-test.Po
 	-rm -f ./$(DEPDIR)/pack_test-pack-test.Po
 	-rm -f ./$(DEPDIR)/parse_time_test-parse_time-test.Po
 	-rm -f ./$(DEPDIR)/persist_conn_test-persist_conn-test.Po

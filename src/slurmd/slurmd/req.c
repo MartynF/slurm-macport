@@ -1779,7 +1779,7 @@ static int _connect_as_other(char *sock_name, uid_t uid, gid_t gid, int *fd)
 		_exit(errno);
 	}
 
-	if ((rc = slurm_open_unix_stream(sock_name, 0, fd))) {
+	if ((rc = slurm_open_unix_stream(sock_name, false, fd))) {
 		_exit(rc);
 	}
 	send_fd_over_socket(pipe[0], *fd);

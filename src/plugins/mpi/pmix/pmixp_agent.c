@@ -161,8 +161,7 @@ static int _server_conn_read(eio_obj_t *obj, list_t *objs)
 			return 0;
 		}
 
-		while ((fd = accept4(obj->fd, &addr, &size,
-				     (SOCK_CLOEXEC | SOCK_NONBLOCK))) < 0) {
+		while ((fd = net_accept(obj->fd, &addr, &size, true)) < 0) {
 			if (errno == EINTR)
 				continue;
 			if (errno == EAGAIN) /* No more connections */
