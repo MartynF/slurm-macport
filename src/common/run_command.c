@@ -308,9 +308,11 @@ static void _run_command_child_exec(int fd, const char *path, char **argv,
 	if (!env || !env[0])
 		env = environ;
 
+#ifdef HAVE_FEXECVE
 	if (fd >= 0)
 		fexecve(fd, argv, env);
 	else
+#endif
 		execve(path, argv, env);
 	error("%s: execv(%s): %m", __func__, path);
 	_exit(127);

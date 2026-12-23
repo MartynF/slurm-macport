@@ -224,6 +224,7 @@ AC_CHECK_FUNCS( \
    cfmakeraw \
    setresuid \
    setresgid \
+   fexecve \
    get_current_dir_name \
    faccessat \
    eaccess \
