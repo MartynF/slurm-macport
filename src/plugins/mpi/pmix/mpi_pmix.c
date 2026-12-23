@@ -105,20 +105,36 @@ static void _libpmix_close(void *lib_plug)
 
 static void *_libpmix_open(void)
 {
-	void *lib_plug = NULL;
-	char *full_path = NULL;
-
 	/*
-	 * x_ac_pmix.m4 determines if we should use full path or relative path
-	 * Note that this implies no fall-through to relative libraries
+	 * ELF name first, then the Mach-O name used on macOS. Without a full
+	 * path, dyld only searches this plugin's rpath for @rpath names.
 	 */
+	static const char *lib_names[] = {
+		"libpmix.so.2",
 #ifdef PMIXP_LIBPATH
-	xstrfmtcat(full_path, "%s/", PMIXP_LIBPATH);
+		"libpmix.2.dylib",
+#else
+		"@rpath/libpmix.2.dylib",
 #endif
-	xstrfmtcat(full_path, "libpmix.so.2");
+	};
+	void *lib_plug = NULL;
 
-	lib_plug = dlopen(full_path, RTLD_LAZY | RTLD_GLOBAL);
-	xfree(full_path);
+	for (int i = 0; !lib_plug && (i < ARRAY_SIZE(lib_names)); i++) {
+		char *full_path = NULL;
+
+		/*
+		 * x_ac_pmix.m4 determines if we should use full path or
+		 * relative path. Note that this implies no fall-through to
+		 * relative libraries.
+		 */
+#ifdef PMIXP_LIBPATH
+		xstrfmtcat(full_path, "%s/", PMIXP_LIBPATH);
+#endif
+		xstrfmtcat(full_path, "%s", lib_names[i]);
+
+		lib_plug = dlopen(full_path, RTLD_LAZY | RTLD_GLOBAL);
+		xfree(full_path);
+	}
 
 	if (lib_plug && (HAVE_PMIX_VER != pmixp_lib_get_version())) {
 		PMIXP_ERROR("pmi/pmix: incorrect PMIx library version loaded %d was loaded, required %d version",
