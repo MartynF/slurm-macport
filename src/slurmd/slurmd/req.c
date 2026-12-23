@@ -668,7 +668,13 @@ rwfail:
 fail:
 	FREE_NULL_BUFFER(buffer);
 	xfree(parent_alias);
-	return errno;
+	/*
+	 * Some failures, such as mpi_conf_send_stepd() for an MPI plugin that
+	 * slurmd lacks, do not set errno. Returning 0 there makes the caller
+	 * wait for a reply from a slurmstepd that is still waiting for its
+	 * init data, deadlocking the launch.
+	 */
+	return errno ? errno : SLURM_ERROR;
 }
 
 #if (SLURMSTEPD_MEMCHECK != 1)
