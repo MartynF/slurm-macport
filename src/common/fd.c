@@ -51,6 +51,9 @@
 #include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/syscall.h>
+#ifdef HAVE_SYS_SYSCTL_H
+#include <sys/sysctl.h>
+#endif
 #include <sys/types.h>
 #include <unistd.h>
 
@@ -276,6 +279,23 @@ static void _update_rlimit_nofile(void)
 		if (rlimit_nofile == -1)
 			rlimit_nofile = INT_MAX;
 	}
+
+#if defined(HAVE_SYS_SYSCTL_H) && defined(KERN_MAXFILESPERPROC)
+	/*
+	 * Where the kernel caps open files per process below the limit, such as
+	 * macOS with an unlimited RLIMIT_NOFILE, stop at that cap instead of
+	 * calling close() up to INT_MAX times.
+	 */
+	{
+		int mib[2] = { CTL_KERN, KERN_MAXFILESPERPROC };
+		int max_files = 0;
+		size_t len = sizeof(max_files);
+
+		if (!sysctl(mib, 2, &max_files, &len, NULL, 0) &&
+		    (max_files > 0) && (max_files < rlimit_nofile))
+			rlimit_nofile = max_files;
+	}
+#endif
 }
 
 /*

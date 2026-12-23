@@ -154,9 +154,17 @@ extern void set_user_limits(pid_t pid)
 	if ((task_mem_bytes) && !rlimit_rc && (r.rlim_max > task_mem_bytes)) {
 		r.rlim_max =  r.rlim_cur = task_mem_bytes;
 		if (_prlimit(pid, RLIMIT_RSS, &r, NULL)) {
-			/* Indicates that limit has already been exceeded */
-			fatal("_prlimit(RLIMIT_RSS, %"PRIu64" MB): %m",
-			      step->step_mem);
+			/*
+			 * EINVAL means the system does not support a finite
+			 * RSS limit, such as macOS, where RLIMIT_RSS is
+			 * RLIMIT_AS. Otherwise the limit is already exceeded.
+			 */
+			if (errno == EINVAL)
+				debug("_prlimit(RLIMIT_RSS, %"PRIu64" MB): %m, not set",
+				      step->step_mem);
+			else
+				fatal("_prlimit(RLIMIT_RSS, %"PRIu64" MB): %m",
+				      step->step_mem);
 		} else
 			debug2("Set task rss(%"PRIu64" MB)", step->step_mem);
 		if (get_log_level() >= LOG_LEVEL_DEBUG2) {

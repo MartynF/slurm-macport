@@ -134,7 +134,14 @@ static bool externally_locked = false;
 
 static void _atfork_child(void)
 {
-	slurm_rwlock_init(&context_lock);
+	static const pthread_rwlock_t init_lock = PTHREAD_RWLOCK_INITIALIZER;
+
+	/*
+	 * Reset the lock by assignment: pthread_rwlock_init() on an
+	 * initialized lock fails with EBUSY on some systems, such as macOS.
+	 * The child is single threaded here, so nothing else holds it.
+	 */
+	context_lock = init_lock;
 
 	/*
 	 * If we're in _drop_privileges() when we fork we need to hold the lock
