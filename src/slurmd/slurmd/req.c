@@ -41,7 +41,7 @@
 
 #include "config.h"
 
-#define _GNU_SOURCE	/* for setresuid() */
+#define _GNU_SOURCE	/* for nftw() FTW_DEPTH and FTW_PHYS */
 
 #include <ctype.h>
 #include <fcntl.h>
@@ -1686,8 +1686,8 @@ static int _open_as_other(char *path_name, int flags, int mode, uint32_t jobid,
 		error("%s: uid:%u setgid(%u): %m", __func__, uid, gid);
 		_exit(errno);
 	}
-	if (setresuid(uid, uid, -1) < 0) {
-		error("%s: setresuid(%u, %u, %d): %m", __func__, uid, uid, -1);
+	if (uid_set_real_effective(uid) < 0) {
+		error("%s: set uid %u: %m", __func__, uid);
 		_exit(errno);
 	}
 

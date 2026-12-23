@@ -223,6 +223,7 @@ AC_CHECK_FUNCS( \
    sysctlbyname \
    cfmakeraw \
    setresuid \
+   setresgid \
    get_current_dir_name \
    faccessat \
    eaccess \

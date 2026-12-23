@@ -40,8 +40,6 @@
 
 #include "config.h"
 
-#define _GNU_SOURCE	/* for setresuid() */
-
 #include <ctype.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -1383,8 +1381,8 @@ static void _trigger_run_program(trig_mgr_info_t *trig_in)
 			error("trigger: setgid: %m");
 			exit(1);
 		}
-		if ((setresuid(uid, uid, -1) == -1) && !run_as_self) {
-			error("trigger: setresuid: %m");
+		if ((uid_set_real_effective(uid) == -1) && !run_as_self) {
+			error("trigger: set uid: %m");
 			exit(1);
 		}
 		execv(program, args);

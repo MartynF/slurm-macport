@@ -58,6 +58,7 @@
 #include "src/common/run_command.h"
 #include "src/common/slurm_time.h"
 #include "src/common/timers.h"
+#include "src/common/uid.h"
 #include "src/common/xassert.h"
 #include "src/common/xmalloc.h"
 #include "src/common/xstring.h"
@@ -328,12 +329,12 @@ static void _run_command_child_pre_exec(void)
 	 * sync euid -> ruid, egid -> rgid to avoid issues with fork'd
 	 * processes using access() or similar calls.
 	 */
-	if (setresgid(getegid(), getegid(), -1)) {
-		error("%s: Unable to setresgid()", __func__);
+	if (gid_set_real_effective(getegid())) {
+		error("%s: Unable to set real gid", __func__);
 		_exit(127);
 	}
-	if (setresuid(geteuid(), geteuid(), -1)) {
-		error("%s: Unable to setresuid()", __func__);
+	if (uid_set_real_effective(geteuid())) {
+		error("%s: Unable to set real uid", __func__);
 		_exit(127);
 	}
 }
