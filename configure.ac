@@ -100,6 +100,15 @@ CFLAGS=$old_CFLAGS
 dnl accept4() is not POSIX and is missing on some systems, such as macOS.
 dnl net_accept() in src/common/net.c falls back to accept() and fcntl().
 AC_CHECK_FUNCS([accept4])
+dnl POSIX timers are optional and missing on some systems, such as macOS.
+dnl src/common/signal_timer.c falls back to a thread without them, and
+dnl --disable-posix-timers forces that fallback for testing.
+AC_ARG_ENABLE([posix-timers],
+	[AS_HELP_STRING([--disable-posix-timers],
+		[use the thread based signal timer even where timer_create() exists])],
+	[], [enable_posix_timers=yes])
+AS_IF([test "x$enable_posix_timers" != xno],
+	[AC_CHECK_FUNCS([timer_create])])
 
 dnl Checks for header files.
 dnl

@@ -1024,6 +1024,7 @@ with_sysroot
 enable_libtool_lock
 with_pkgconfigdir
 enable_pkgconfig
+enable_posix_timers
 enable_pam
 with_pam_dir
 with_shared_libslurm
@@ -1753,6 +1754,8 @@ Optional Features:
                           provide on AIX, [default=aix].
   --disable-libtool-lock  avoid locking (might break parallel builds)
   --enable-pkgconfig      Install the slurm.pc file
+  --disable-posix-timers  use the thread based signal timer even where
+                          timer_create() exists
   --enable-pam            enable PAM (Pluggable Authentication Modules)
                           support
   --enable-load-env-no-login
@@ -21886,6 +21889,25 @@ then :
 
 fi
 
+# Check whether --enable-posix-timers was given.
+if test ${enable_posix_timers+y}
+then :
+  enableval=$enable_posix_timers;
+else case e in #(
+  e) enable_posix_timers=yes ;;
+esac
+fi
+
+if test "x$enable_posix_timers" != xno
+then :
+  ac_fn_c_check_func "$LINENO" "timer_create" "ac_cv_func_timer_create"
+if test "x$ac_cv_func_timer_create" = xyes
+then :
+  printf "%s\n" "#define HAVE_TIMER_CREATE 1" >>confdefs.h
+
+fi
+
+fi
 
 ac_fn_c_check_header_compile "$LINENO" "mcheck.h" "ac_cv_header_mcheck_h" "$ac_includes_default"
 if test "x$ac_cv_header_mcheck_h" = xyes
