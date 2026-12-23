@@ -38,6 +38,7 @@
 #ifndef _PROC_ARGS_H
 #define _PROC_ARGS_H
 
+#include <signal.h>
 #include <sys/types.h>
 #include <unistd.h>
 
@@ -149,6 +150,20 @@ int get_signal_opts(char *optarg, uint16_t *warn_signal, uint16_t *warn_time,
 /* Return an xmalloc()'d string representing the original cmdline args */
 extern char *signal_opts_to_cmdline(uint16_t warn_signal, uint16_t warn_time,
 				    uint16_t warn_flags);
+
+/*
+ * Upper bound for checking signal numbers
+ * On systems without POSIX real-time signals (e.g. macOS).
+ */
+#ifndef SIGRTMAX
+#  if defined(NSIG)
+#    define SIGRTMAX NSIG
+#  elif defined(__DARWIN_NSIG)
+#    define SIGRTMAX __DARWIN_NSIG
+#  else
+#    error "No SIGRTMAX or NSIG available"
+#  endif
+#endif
 
 /* Convert a signal name to it's numeric equivalent.
  * Return 0 on failure */
