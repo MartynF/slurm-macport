@@ -36,8 +36,8 @@
 #ifndef _SCRUN_H
 #define _SCRUN_H
 
-#include <pty.h>
 #include <stdbool.h>
+#include <sys/ioctl.h>
 #include <termios.h>
 
 #include "src/conmgr/conmgr.h"
