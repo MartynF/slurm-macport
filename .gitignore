@@ -5,7 +5,7 @@
 *.rej
 .*.swp
 .*.swo
-*.bino
+lib_ref.c
 .cache
 .deps
 .libs

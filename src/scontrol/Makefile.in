@@ -179,9 +179,11 @@ CONFIG_CLEAN_VPATH_FILES =
 am__installdirs = "$(DESTDIR)$(bindir)"
 PROGRAMS = $(bin_PROGRAMS)
 LTLIBRARIES = $(noinst_LTLIBRARIES)
-lib_ref_la_DEPENDENCIES = lib_ref.lo
+lib_ref_la_LIBADD =
 am_lib_ref_la_OBJECTS =
-lib_ref_la_OBJECTS = $(am_lib_ref_la_OBJECTS)
+nodist_lib_ref_la_OBJECTS = lib_ref.lo
+lib_ref_la_OBJECTS = $(am_lib_ref_la_OBJECTS) \
+	$(nodist_lib_ref_la_OBJECTS)
 AM_V_lt = $(am__v_lt_@AM_V@)
 am__v_lt_ = $(am__v_lt_@AM_DEFAULT_V@)
 am__v_lt_0 = --silent
@@ -219,11 +221,11 @@ am__depfiles_remade = ./$(DEPDIR)/common.Po ./$(DEPDIR)/create_res.Po \
 	./$(DEPDIR)/info_fed.Po ./$(DEPDIR)/info_job.Po \
 	./$(DEPDIR)/info_lics.Po ./$(DEPDIR)/info_node.Po \
 	./$(DEPDIR)/info_part.Po ./$(DEPDIR)/info_res.Po \
-	./$(DEPDIR)/power_node.Po ./$(DEPDIR)/reboot_node.Po \
-	./$(DEPDIR)/scontrol.Po ./$(DEPDIR)/update_hres.Po \
-	./$(DEPDIR)/update_job.Po ./$(DEPDIR)/update_node.Po \
-	./$(DEPDIR)/update_part.Po ./$(DEPDIR)/update_step.Po \
-	./$(DEPDIR)/update_tres.Po
+	./$(DEPDIR)/lib_ref.Plo ./$(DEPDIR)/power_node.Po \
+	./$(DEPDIR)/reboot_node.Po ./$(DEPDIR)/scontrol.Po \
+	./$(DEPDIR)/update_hres.Po ./$(DEPDIR)/update_job.Po \
+	./$(DEPDIR)/update_node.Po ./$(DEPDIR)/update_part.Po \
+	./$(DEPDIR)/update_step.Po ./$(DEPDIR)/update_tres.Po
 am__mv = mv -f
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
@@ -243,7 +245,8 @@ AM_V_CCLD = $(am__v_CCLD_@AM_V@)
 am__v_CCLD_ = $(am__v_CCLD_@AM_DEFAULT_V@)
 am__v_CCLD_0 = @echo "  CCLD    " $@;
 am__v_CCLD_1 = 
-SOURCES = $(lib_ref_la_SOURCES) $(scontrol_SOURCES)
+SOURCES = $(lib_ref_la_SOURCES) $(nodist_lib_ref_la_SOURCES) \
+	$(scontrol_SOURCES)
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
     n|no|NO) false;; \
@@ -376,9 +379,6 @@ NM = @NM@
 NMEDIT = @NMEDIT@
 NUMA_LIBS = @NUMA_LIBS@
 NVML_CPPFLAGS = @NVML_CPPFLAGS@
-OBJCOPY = @OBJCOPY@
-OBJCOPY_BINARCH = @OBJCOPY_BINARCH@
-OBJCOPY_TARGET = @OBJCOPY_TARGET@
 OBJDUMP = @OBJDUMP@
 OBJEXT = @OBJEXT@
 OFED_CPPFLAGS = @OFED_CPPFLAGS@
@@ -420,7 +420,6 @@ RDKAFKA_CPPFLAGS = @RDKAFKA_CPPFLAGS@
 RDKAFKA_LDFLAGS = @RDKAFKA_LDFLAGS@
 RDKAFKA_LIBS = @RDKAFKA_LIBS@
 READLINE_LIBS = @READLINE_LIBS@
-REF_OBJDUMP = @REF_OBJDUMP@
 RELEASE = @RELEASE@
 RSMI_CPPFLAGS = @RSMI_CPPFLAGS@
 S2N_CPPFLAGS = @S2N_CPPFLAGS@
@@ -559,13 +558,13 @@ scontrol_LDADD = $(LIB_SLURM) $(READLINE_LIBS) $(LIB_REF)
 scontrol_DEPENDENCIES = $(LIB_SLURM_BUILD)
 scontrol_LDFLAGS = -export-dynamic $(CMD_LDFLAGS)
 REF = usage.txt
-CLEANFILES = *.bino
-BIN_REF = $(REF:.txt=.bino)
+CLEANFILES = lib_ref.c
 LIB_REF = lib_ref.la
 
-# a blank lib_ref_la_SOURCES is needed for 'make cscope' to work correctly.
+# lib_ref.c depends on the files in REF, so it is generated rather than
+# distributed.
 lib_ref_la_SOURCES = 
-lib_ref_la_LIBADD = lib_ref.lo
+nodist_lib_ref_la_SOURCES = lib_ref.c
 noinst_LTLIBRARIES = $(LIB_REF)
 EXTRA_scontrol_DEPENDENCIES = $(LIB_REF)
 all: all-am
@@ -679,6 +678,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/info_node.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/info_part.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/info_res.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/lib_ref.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/power_node.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/reboot_node.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/scontrol.Po@am__quote@ # am--include-marker
@@ -827,6 +827,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/info_node.Po
 	-rm -f ./$(DEPDIR)/info_part.Po
 	-rm -f ./$(DEPDIR)/info_res.Po
+	-rm -f ./$(DEPDIR)/lib_ref.Plo
 	-rm -f ./$(DEPDIR)/power_node.Po
 	-rm -f ./$(DEPDIR)/reboot_node.Po
 	-rm -f ./$(DEPDIR)/scontrol.Po
@@ -891,6 +892,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/info_node.Po
 	-rm -f ./$(DEPDIR)/info_part.Po
 	-rm -f ./$(DEPDIR)/info_res.Po
+	-rm -f ./$(DEPDIR)/lib_ref.Plo
 	-rm -f ./$(DEPDIR)/power_node.Po
 	-rm -f ./$(DEPDIR)/reboot_node.Po
 	-rm -f ./$(DEPDIR)/scontrol.Po
@@ -942,34 +944,32 @@ uninstall-am: uninstall-binPROGRAMS
 # them as up to date.
 .DELETE_ON_ERROR:
 
-# Embed a .txt blob as a linkable object via objcopy (rather than
-# ld --format=binary, which lld and mold do not support).
-# -I binary    treat input as a raw byte stream
-# -O TARGET    BFD output format, detected at configure time (OBJCOPY_TARGET)
-# -B ARCH      set e_machine for objcopy < 2.34; omitted on newer toolchains
-#              (OBJCOPY_BINARCH, also detected at configure time)
+# Embed each .txt blob as a C array, compiled like any other source.
+# od(1) and sed(1) are POSIX, so this needs no objcopy, linker or object
+# format specific support and works the same on ELF, Mach-O and others.
 #
-# The second objcopy call moves the blob from .data to read-only .rodata
-# and injects an empty .note.GNU-stack so the linker does not mark the
-# stack executable.
-%.bino: %.txt
-	$(AM_V_GEN)curr_dir=$(shell pwd) && cd $(abs_srcdir) && @OBJCOPY@ -I binary -O @OBJCOPY_TARGET@ @OBJCOPY_BINARCH@ "$(notdir $<)" "$(abs_builddir)/$*.bino" && cd $$curr_dir
-	$(AM_V_at)@OBJCOPY@ --rename-section .data=.rodata,alloc,load,readonly,data,contents --add-section .note.GNU-stack=/dev/null "$*.bino"
-
-lib_ref.lo: $(BIN_REF)
-	$(AM_V_at)echo "# $@ - a libtool object file" >"$@"
-	$(AM_V_at)echo "# Generated by libtool" >>"$@"
-	$(AM_V_at)echo "# (Not really... but we need libtool to believe it was.)" >>"$@"
-	$(AM_V_at)echo "#" >>"$@"
-	$(AM_V_at)echo "# Please DO NOT delete this file!" >>"$@"
-	$(AM_V_at)echo "# It is necessary for linking the library." >>"$@"
-	$(AM_V_at)echo >>"$@"
-	$(AM_V_at)echo "# Name of the PIC object." >>"$@"
-	$(AM_V_at)echo "pic_object='$(BIN_REF)'" >>"$@"
-	$(AM_V_at)echo >>"$@"
-	$(AM_V_at)echo "# Name of the non-PIC object" >>"$@"
-	$(AM_V_at)echo "non_pic_object=''" >>"$@"
-	$(AM_V_at)echo >>"$@"
+# For each file the generated lib_ref.c defines:
+#   slurm_ref_<name>[]     the bytes, followed by a NUL that is not counted
+#   slurm_ref_<name>_size  the size of the file in bytes
+# where <name> is the file name with every character other than a letter,
+# digit or '_' changed to '_' (usage.txt -> usage_txt). See
+# src/common/ref.h for how to access them.
+lib_ref.c: $(REF)
+	$(AM_V_GEN)rm -f $@ $@.tmp && { \
+	  echo '/* Generated from $(REF) by make_ref.include. Do not edit. */'; \
+	  echo '#include <stddef.h>'; \
+	  for f in $(REF); do \
+	    test -r "$(srcdir)/$$f" || { echo "$(srcdir)/$$f: cannot read" >&2; exit 1; }; \
+	    n=`echo "$$f" | LC_ALL=C sed 's/[^A-Za-z0-9_]/_/g'`; \
+	    echo ''; \
+	    echo "extern const unsigned char slurm_ref_$${n}[];"; \
+	    echo "extern const size_t slurm_ref_$${n}_size;"; \
+	    echo "const unsigned char slurm_ref_$${n}[] = {"; \
+	    LC_ALL=C od -A n -v -t x1 "$(srcdir)/$$f" | \
+	      LC_ALL=C sed 's/[0-9a-fA-F][0-9a-fA-F]/0x&,/g'; \
+	    echo '0x00 };'; \
+	    echo "const size_t slurm_ref_$${n}_size = sizeof(slurm_ref_$${n}) - 1;"; \
+	  done; } >$@.tmp && mv -f $@.tmp $@
 
 force:
 $(scontrol_DEPENDENCIES) : force

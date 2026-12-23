@@ -363,9 +363,6 @@ NM = @NM@
 NMEDIT = @NMEDIT@
 NUMA_LIBS = @NUMA_LIBS@
 NVML_CPPFLAGS = @NVML_CPPFLAGS@
-OBJCOPY = @OBJCOPY@
-OBJCOPY_BINARCH = @OBJCOPY_BINARCH@
-OBJCOPY_TARGET = @OBJCOPY_TARGET@
 OBJDUMP = @OBJDUMP@
 OBJEXT = @OBJEXT@
 OFED_CPPFLAGS = @OFED_CPPFLAGS@
@@ -407,7 +404,6 @@ RDKAFKA_CPPFLAGS = @RDKAFKA_CPPFLAGS@
 RDKAFKA_LDFLAGS = @RDKAFKA_LDFLAGS@
 RDKAFKA_LIBS = @RDKAFKA_LIBS@
 READLINE_LIBS = @READLINE_LIBS@
-REF_OBJDUMP = @REF_OBJDUMP@
 RELEASE = @RELEASE@
 RSMI_CPPFLAGS = @RSMI_CPPFLAGS@
 S2N_CPPFLAGS = @S2N_CPPFLAGS@
@@ -519,7 +515,6 @@ top_build_prefix = @top_build_prefix@
 top_builddir = @top_builddir@
 top_srcdir = @top_srcdir@
 AUTOMAKE_OPTIONS = foreign
-CLEANFILES = *.bino
 PLUGIN_FLAGS = -module -avoid-version --export-dynamic
 AM_CPPFLAGS = -DSLURM_PLUGIN_DEBUG -I$(top_srcdir)
 pkglib_LTLIBRARIES = rest_auth_jwt.la
@@ -716,7 +711,6 @@ install-strip:
 mostlyclean-generic:
 
 clean-generic:
-	-$(am__rm_f) $(CLEANFILES)
 
 distclean-generic:
 	-$(am__rm_f) $(CONFIG_CLEAN_FILES)
