@@ -21787,73 +21787,55 @@ then :
 
 fi
 
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for library containing ns_initparse" >&5
-printf %s "checking for library containing ns_initparse... " >&6; }
-if test ${ac_cv_search_ns_initparse+y}
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for a library containing ns_initparse" >&5
+printf %s "checking for a library containing ns_initparse... " >&6; }
+if test ${slurm_cv_lib_ns_initparse+y}
 then :
   printf %s "(cached) " >&6
 else case e in #(
-  e) ac_func_search_save_LIBS=$LIBS
-cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+  e) slurm_cv_lib_ns_initparse=no
+	 slurm_save_LIBS=$LIBS
+	 for slurm_lib in "" -lresolv; do
+		LIBS="$slurm_lib $slurm_save_LIBS"
+		cat confdefs.h - <<_ACEOF >conftest.$ac_ext
 /* end confdefs.h.  */
 
-/* Override any GCC internal prototype to avoid an error.
-   Use char because int might match the return type of a GCC
-   builtin and then its argument prototype would still apply.
-   The 'extern "C"' is for builds by C++ compilers;
-   although this is not generally supported in C code supporting it here
-   has little cost and some practical benefit (sr 110532).  */
-#ifdef __cplusplus
-extern "C"
+#include <sys/types.h>
+#include <netinet/in.h>
+#include <arpa/nameser.h>
+#ifdef __APPLE__
+#include <arpa/nameser_compat.h>
 #endif
-char ns_initparse (void);
+#include <resolv.h>
 int
 main (void)
 {
-return ns_initparse ();
+
+ns_msg handle;
+unsigned char answer[16] = { 0 };
+return ns_initparse(answer, 0, &handle);
   ;
   return 0;
 }
 _ACEOF
-for ac_lib in '' resolv
-do
-  if test -z "$ac_lib"; then
-    ac_res="none required"
-  else
-    ac_res=-l$ac_lib
-    LIBS="-l$ac_lib  $ac_func_search_save_LIBS"
-  fi
-  if ac_fn_c_try_link "$LINENO"
+if ac_fn_c_try_link "$LINENO"
 then :
-  ac_cv_search_ns_initparse=$ac_res
+  slurm_cv_lib_ns_initparse=${slurm_lib:-"none required"}
+			 break
 fi
 rm -f core conftest.err conftest.$ac_objext conftest.beam \
-    conftest$ac_exeext
-  if test ${ac_cv_search_ns_initparse+y}
-then :
-  break
-fi
-done
-if test ${ac_cv_search_ns_initparse+y}
-then :
-
-else case e in #(
-  e) ac_cv_search_ns_initparse=no ;;
+    conftest$ac_exeext conftest.$ac_ext
+	 done
+	 LIBS=$slurm_save_LIBS ;;
 esac
 fi
-rm conftest.$ac_ext
-LIBS=$ac_func_search_save_LIBS ;;
-esac
-fi
-{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $ac_cv_search_ns_initparse" >&5
-printf "%s\n" "$ac_cv_search_ns_initparse" >&6; }
-ac_res=$ac_cv_search_ns_initparse
-if test "$ac_res" != no
+{ printf "%s\n" "$as_me:${as_lineno-$LINENO}: result: $slurm_cv_lib_ns_initparse" >&5
+printf "%s\n" "$slurm_cv_lib_ns_initparse" >&6; }
+if test "x$slurm_cv_lib_ns_initparse" != "xno" &&
+       test "x$slurm_cv_lib_ns_initparse" != "xnone required"
 then :
-  test "$ac_res" = "none required" || LIBS="$ac_res $LIBS"
-
+  LIBS="$slurm_cv_lib_ns_initparse $LIBS"
 fi
-
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for library containing log" >&5
 printf %s "checking for library containing log... " >&6; }
 if test ${ac_cv_search_log+y}

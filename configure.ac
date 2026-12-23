@@ -131,7 +131,31 @@ AC_SEARCH_LIBS([socket],        [socket])
 AC_SEARCH_LIBS([gethostbyname], [nsl])
 AC_SEARCH_LIBS([hstrerror],     [resolv])
 AC_SEARCH_LIBS([kstat_open],    [kstat])
-AC_SEARCH_LIBS([ns_initparse],  [resolv])
+dnl ns_initparse() and friends are macros for res_9_* names on macOS, so a
+dnl check that does not include the headers can never find them.
+AC_CACHE_CHECK([for a library containing ns_initparse], [slurm_cv_lib_ns_initparse],
+	[slurm_cv_lib_ns_initparse=no
+	 slurm_save_LIBS=$LIBS
+	 for slurm_lib in "" -lresolv; do
+		LIBS="$slurm_lib $slurm_save_LIBS"
+		AC_LINK_IFELSE([AC_LANG_PROGRAM([[
+#include <sys/types.h>
+#include <netinet/in.h>
+#include <arpa/nameser.h>
+#ifdef __APPLE__
+#include <arpa/nameser_compat.h>
+#endif
+#include <resolv.h>]], [[
+ns_msg handle;
+unsigned char answer[16] = { 0 };
+return ns_initparse(answer, 0, &handle);]])],
+			[slurm_cv_lib_ns_initparse=${slurm_lib:-"none required"}
+			 break])
+	 done
+	 LIBS=$slurm_save_LIBS])
+AS_IF([test "x$slurm_cv_lib_ns_initparse" != "xno" &&
+       test "x$slurm_cv_lib_ns_initparse" != "xnone required"],
+	[LIBS="$slurm_cv_lib_ns_initparse $LIBS"])
 AC_SEARCH_LIBS([log],		[m])
 AC_SEARCH_LIBS([lrint],		[m])
 AC_SEARCH_LIBS([timer_create],	[rt])
