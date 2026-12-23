@@ -54,6 +54,11 @@ extern int set_oom_adj(int adj)
 
 	fd = open(oom_adj_file, O_WRONLY);
 	if (fd < 0) {
+		if ((errno == ENOENT) && access("/proc/self", F_OK)) {
+			/* No /proc, so no OOM score to adjust */
+			debug2("%s: no /proc, OOM score not set", __func__);
+			return 0;
+		}
 		if (errno == ENOENT) {
 			debug("%s not found. Falling back to oom_adj",
 			      oom_adj_file);

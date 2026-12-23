@@ -56,6 +56,8 @@
 #include <sys/user.h>
 
 #include <libprocstat.h> /* must be last */
+#elif defined(HAVE_SYS_SYSCTL_H)
+#include <sys/sysctl.h>
 #endif
 
 #include "slurm/slurm.h"
@@ -212,6 +214,56 @@ extern int proctrack_p_get_pids(uint64_t cont_id, pid_t **pids, int *npids)
 	*pids  = pid_array;
 	*npids = pid_count;
 
+	return SLURM_SUCCESS;
+}
+#elif defined(KERN_PROC_PGRP)
+/*
+ * List the processes in a process group with sysctl(), for systems without
+ * a /proc filesystem.
+ * IN cont_id - process group ID
+ * OUT pids - xmalloc'd array of member pids, zombies excluded
+ * OUT npids - number of entries in pids
+ * RET SLURM_SUCCESS or SLURM_ERROR
+ */
+extern int
+proctrack_p_get_pids(uint64_t cont_id, pid_t **pids, int *npids)
+{
+	int mib[4] = { CTL_KERN, KERN_PROC, KERN_PROC_PGRP, (int) cont_id };
+	struct kinfo_proc *procs = NULL;
+	pid_t *pid_array = NULL;
+	int pid_count = 0;
+	size_t len = 0;
+	bool got = false;
+
+	/* The group can grow between sizing and reading, so allow retries */
+	for (int tries = 0; !got && (tries < 3); tries++) {
+		if (sysctl(mib, ARRAY_SIZE(mib), NULL, &len, NULL, 0) < 0)
+			break;
+		len += 4 * sizeof(*procs);
+		xrealloc(procs, len);
+		if (!sysctl(mib, ARRAY_SIZE(mib), procs, &len, NULL, 0))
+			got = true;
+		else if (errno != ENOMEM)
+			break;
+	}
+	if (!got) {
+		error("sysctl(KERN_PROC_PGRP, %"PRIu64"): %m", cont_id);
+		xfree(procs);
+		*pids = NULL;
+		*npids = 0;
+		return SLURM_ERROR;
+	}
+
+	for (size_t i = 0; i < (len / sizeof(*procs)); i++) {
+		if (procs[i].kp_proc.p_stat == SZOMB)
+			continue;	/* Defunct, don't try to kill */
+		xrealloc(pid_array, sizeof(pid_t) * (pid_count + 1));
+		pid_array[pid_count++] = procs[i].kp_proc.p_pid;
+	}
+	xfree(procs);
+
+	*pids = pid_array;
+	*npids = pid_count;
 	return SLURM_SUCCESS;
 }
 #else

@@ -36,14 +36,20 @@
 #ifndef _INTERFACES_CGROUP_H
 #define _INTERFACES_CGROUP_H
 
-/* Check filesystem type */
-#if defined(__APPLE__) || defined(__FreeBSD__) || defined(__NetBSD__)
-#include <magic.h>
-#include <sys/mount.h>
-#include <sys/param.h>
-#else
+#include "config.h"
+
+/*
+ * statfs() and filesystem magic numbers to check the cgroup mount type.
+ * Feature test the headers for portability; linux/magic.h is Linux only.
+ */
+#ifdef HAVE_LINUX_MAGIC_H
 #include <linux/magic.h>
+#endif
+#ifdef HAVE_SYS_VFS_H
 #include <sys/vfs.h>
+#else
+#include <sys/param.h>
+#include <sys/mount.h>
 #endif
 
 #include <pwd.h>
@@ -54,8 +60,6 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include <inttypes.h>
-
-#include "config.h"
 
 #include "slurm/slurm.h"
 #include "src/slurmd/slurmd/slurmd.h"
