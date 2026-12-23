@@ -206,6 +206,13 @@ int pmixp_coll_tree_init(pmixp_coll_t *coll, hostlist_t **hl)
 	tree->state = PMIXP_COLL_TREE_SYNC;
 
 	width = slurm_conf.tree_width;
+	/*
+	 * reverse_tree_info() treats a width that covers every node as "no
+	 * tree", leaving each peer a root with no children, so the fence
+	 * would complete on every node alone. Use a flat tree instead.
+	 */
+	if (width >= coll->peers_cnt)
+		width = MAX(1, coll->peers_cnt - 1);
 	reverse_tree_info(coll->my_peerid, coll->peers_cnt, width,
 			  &tree->prnt_peerid, &tree->chldrn_cnt, &depth,
 			  &max_depth);
