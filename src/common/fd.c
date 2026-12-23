@@ -35,6 +35,8 @@
  *  Refer to "fd.h" for documentation on public functions.
 \*****************************************************************************/
 
+#define _GNU_SOURCE /* For pipe2 */
+
 #include <dirent.h>
 #include <dlfcn.h>
 #include <errno.h>
@@ -64,6 +66,11 @@
 #include "src/common/xassert.h"
 #include "src/common/xmalloc.h"
 #include "src/common/xstring.h"
+
+/* Needs config.h from macros.h */
+#ifdef HAVE_SYS_EVENTFD_H
+#include <sys/eventfd.h>
+#endif
 
 /* Set minimum MSS matching TCP MSDS from RFC#879 */
 #define MSS_MIN_BYTES 556
@@ -1020,4 +1027,51 @@ extern int fd_get_maxmss(int fd, const char *con_name)
 	}
 
 	return mss;
+}
+
+extern int fd_wakeup_create_pipe(int *read_fd, int *write_fd)
+{
+	int fds[2];
+
+	if (pipe2(fds, (O_CLOEXEC | O_NONBLOCK)))
+		return SLURM_ERROR;
+
+	*read_fd = fds[0];
+	*write_fd = fds[1];
+
+	return SLURM_SUCCESS;
+}
+
+extern int fd_wakeup_create(int *read_fd, int *write_fd)
+{
+#ifdef HAVE_SYS_EVENTFD_H
+	int fd;
+
+	if ((fd = eventfd(0, (EFD_CLOEXEC | EFD_NONBLOCK))) < 0)
+		return SLURM_ERROR;
+
+	*read_fd = *write_fd = fd;
+
+	return SLURM_SUCCESS;
+#else
+	return fd_wakeup_create_pipe(read_fd, write_fd);
+#endif
+}
+
+extern int fd_wakeup_signal(int write_fd)
+{
+	uint64_t val = 1;
+	ssize_t rc;
+
+	xassert(write_fd >= 0);
+
+	do {
+		rc = write(write_fd, &val, sizeof(val));
+	} while ((rc < 0) && (errno == EINTR));
+
+	/* EAGAIN: full, so already readable */
+	if ((rc < 0) && (errno != EAGAIN) && (errno != EWOULDBLOCK))
+		return SLURM_ERROR;
+
+	return SLURM_SUCCESS;
 }

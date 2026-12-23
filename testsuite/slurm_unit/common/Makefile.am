@@ -32,6 +32,7 @@ TESTS += xhash-test \
 	 parse_time-test \
 	 pack-test \
 	 net_socket-test \
+	 fd_wakeup-test \
 	 reverse_tree-test \
 	 signal_timer-test \
 	 tpu-layout-test \
@@ -64,6 +65,8 @@ pack_test_CFLAGS = $(MYCFLAGS)
 pack_test_LDADD = $(LDADD) @CHECK_LIBS@
 net_socket_test_CFLAGS = $(MYCFLAGS)
 net_socket_test_LDADD = $(LDADD) @CHECK_LIBS@
+fd_wakeup_test_CFLAGS = $(MYCFLAGS)
+fd_wakeup_test_LDADD = $(LDADD) @CHECK_LIBS@
 reverse_tree_test_CFLAGS = $(MYCFLAGS)
 reverse_tree_test_LDADD = $(LDADD) @CHECK_LIBS@
 signal_timer_test_CFLAGS = $(MYCFLAGS)

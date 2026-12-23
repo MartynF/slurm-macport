@@ -280,4 +280,22 @@ extern int fd_get_maxmss(int fd, const char *con_name);
 extern const char *fcntl_modes_to_string(const int modes, char *str,
 					 size_t bytes);
 
+/*
+ * Create a poll() wakeup fd, wrapping eventfd() for portability
+ * OUT read_fd - fd to poll for POLLIN
+ * OUT write_fd - fd to pass to fd_wakeup_signal()
+ * RET SLURM_SUCCESS or SLURM_ERROR
+ */
+extern int fd_wakeup_create(int *read_fd, int *write_fd);
+
+/* Pipe fallback for fd_wakeup_create(), always built for testing */
+extern int fd_wakeup_create_pipe(int *read_fd, int *write_fd);
+
+/*
+ * Wake pollers of a fd_wakeup_create() fd
+ * IN write_fd - write_fd from fd_wakeup_create()
+ * RET SLURM_SUCCESS or SLURM_ERROR
+ */
+extern int fd_wakeup_signal(int write_fd);
+
 #endif /* !_FD_H */
