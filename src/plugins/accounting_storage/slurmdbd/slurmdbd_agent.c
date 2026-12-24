@@ -48,6 +48,18 @@
 
 #include "slurmdbd_agent.h"
 
+#if defined(__APPLE__)
+/*
+ * These are provided by slurmctld. Mach-O makes a symbol a hard dependency of
+ * the plugin if any file in it references it without weak_import, so the
+ * plugin could then not be loaded by anything else (srun, sinfo, ...). See
+ * also accounting_storage_slurmdbd.c.
+ */
+extern uint16_t running_cache __attribute__((weak_import));
+extern pthread_mutex_t assoc_cache_mutex __attribute__((weak_import));
+extern pthread_cond_t assoc_cache_cond __attribute__((weak_import));
+#endif
+
 enum {
 	MAX_DBD_ACTION_DISCARD,
 	MAX_DBD_ACTION_EXIT
