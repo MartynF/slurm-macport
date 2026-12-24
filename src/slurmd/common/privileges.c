@@ -35,7 +35,9 @@
 
 #define _GNU_SOURCE
 
+#include <errno.h>
 #include <grp.h>
+#include <limits.h>
 #include <pwd.h>
 #include <sys/types.h>
 
@@ -85,9 +87,20 @@ extern int drop_privileges(stepd_step_rec_t *step, bool do_setuid,
 	}
 
 	if (setgroups(step->ngids, step->gids) < 0) {
+		/*
+		 * Some systems (macOS) fail with EINVAL when given more than
+		 * NGROUPS_MAX groups. Retry with as many as are allowed.
+		 */
+		if ((errno == EINVAL) && (step->ngids > NGROUPS_MAX)) {
+			warning("%s: setgroups() rejected %d groups, using the first %d",
+				__func__, step->ngids, NGROUPS_MAX);
+			if (setgroups(NGROUPS_MAX, step->gids) == 0)
+				goto groups_set;
+		}
 		error("setgroups: %m");
 		return SLURM_ERROR;
 	}
+groups_set:
 
 	if (do_setuid && seteuid(step->uid) < 0) {
 		error("seteuid: %m");

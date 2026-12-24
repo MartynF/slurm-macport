@@ -897,6 +897,18 @@ extern int set_supplementary_groups(uid_t uid, gid_t *gids, int ngids)
 
 	rc = errno;
 
+	/*
+	 * Some systems (macOS) fail with EINVAL when given more than
+	 * NGROUPS_MAX groups. Retry with as many as are allowed.
+	 */
+	if ((rc == EINVAL) && (ngids > NGROUPS_MAX)) {
+		warning("%s: setgroups() rejected %d groups for uid=%u, using the first %d",
+			__func__, ngids, uid, NGROUPS_MAX);
+		if (!setgroups(NGROUPS_MAX, gids))
+			return SLURM_SUCCESS;
+		rc = errno;
+	}
+
 #ifdef __linux__
 	if (rc == EPERM) {
 		warning("Process lacks CAP_SETGID to set supplementary groups. Supplementary groups should be configured for user (uid=%u) prior to starting process.",
