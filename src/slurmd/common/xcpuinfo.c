@@ -219,7 +219,8 @@ static void _remove_ecores(hwloc_topology_t *topology)
 	 * threaded, thus creating a situation where we could get a
 	 * heterogeneous socket (which Slurm doesn't like). Here we can restrict
 	 * to only  "IntelCore" (P-Cores) and disregard the "IntelAtom"
-	 * (E-Cores).
+	 * (E-Cores). On Apple Silicon the kinds are identified by
+	 * DarwinPerflevelName instead, and "Efficiency" cores are removed.
 	 *
 	 * In the future, if desired, we should probably figure out a way to
 	 * handle these E-Cores through a core spec instead.
@@ -259,6 +260,10 @@ static void _remove_ecores(hwloc_topology_t *topology)
 		for (int j = 0; j < nr_infos; j++) {
 			if (!xstrcasecmp(infos[j].name, "CoreType") &&
 			    !xstrcasecmp(infos[j].value, "IntelCore")) {
+				is_pcore = true;
+			} else if (!xstrcasecmp(infos[j].name,
+						"DarwinPerflevelName") &&
+				   xstrcasecmp(infos[j].value, "Efficiency")) {
 				is_pcore = true;
 			} else if (!xstrcasecmp(infos[j].name,
 						"FrequencyMaxMHz")) {
